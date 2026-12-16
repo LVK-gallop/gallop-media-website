@@ -12,6 +12,9 @@ interface Props {
 }
 
 const { title = meta.title, description = meta.description } = Astro.props;
+// Indexing stays off unless explicitly enabled at build time (the copy still has unapproved claims and placeholders).
+// The SEO foundation patch will take this over.
+const allowIndexing = import.meta.env.PUBLIC_ALLOW_INDEXING === 'true';
 ---
 
 <!doctype html>
@@ -21,6 +24,7 @@ const { title = meta.title, description = meta.description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {!allowIndexing && <meta name="robots" content="noindex, nofollow" />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
