@@ -1,0 +1,148 @@
+---
+// Launch timeline slider. Sweeps once across the whole span when first seen, then rests in Plan.
+// Drag, click or use the arrow keys to scrub; the phase list below opens the phase under the playhead.
+import { lanes, phases, process, SPAN } from '../../data/process';
+import { label, pad } from '../../lib/styles';
+
+const pct = (w: number) => `${(w / SPAN) * 100}%`;
+const segBase =
+  'absolute inset-y-0 flex items-center overflow-hidden whitespace-nowrap rounded-full px-2 sm:px-3 font-label text-label font-medium uppercase tracking-[.08em] transition-colors duration-500 ease-gallop';
+const segState = (on: boolean) => (on ? 'bg-ink text-ground' : 'bg-ink/10 text-muted');
+const fade = 'linear-gradient(to right, transparent, black 32%)';
+---
+
+<div data-timeline data-span={SPAN} class="mt-14">
+  <div class="relative h-5" aria-hidden="true">
+    {[0, 2, 4, 6, 8, 10, 12].map((t) => <span class:list={[label, 'absolute -translate-x-1/2 text-muted']} style={`left:${pct(t)}`}>{t === 0 ? '0' : `W${t}`}</span>)}
+    <span class:list={[label, 'absolute right-0 text-muted']}>{process.timelineEnd}</span>
+  </div>
+  <div
+    data-timeline-bar
+    role="slider"
+    tabindex="0"
+    aria-label="Launch timeline"
+    aria-valuemin="0"
+    aria-valuemax={Math.round(SPAN * 10) / 10}
+    aria-valuenow="1"
+    aria-valuetext={`${phases[0].name} phase`}
+    class="relative mt-3 h-[104px] cursor-ew-resize touch-none select-none rounded-xl"
+  >
+    {
+      [0, 1, 2].map((i) => (
+        <div data-seg={i} class:list={[segBase, segState(i === 0)]} style={`left:${pct(lanes[i].start)};width:${pct(lanes[i].end - lanes[i].start)};height:44px;top:0;bottom:auto`}>
+          <span>{pad(i + 1)}</span>
+          <span class="ml-2 hidden sm:inline">{phases[i].name}</span>
+        </div>
+      ))
+    }
+    <div data-seg="3" class:list={[segBase, segState(false)]} style={`left:${pct(8)};width:${pct(SPAN - 8)};height:44px;top:56px;bottom:auto;mask-image:${fade};-webkit-mask-image:${fade}`}>
+      <span class="ml-[20%]">04</span><span class="ml-2 hidden sm:inline">{phases[3].name}</span>
+    </div>
+    <div data-playhead aria-hidden="true" class="smooth pointer-events-none absolute -bottom-1 -top-1 w-px bg-ink" style={`left:${pct(1)}`}>
+      <span class="glass glass-pill absolute left-0 top-1/2 size-5 -translate-x-1/2 -translate-y-1/2 !bg-ink"></span>
+    </div>
+  </div>
+  <p class="mt-2 text-body-s text-muted">{process.timelineNote}</p>
+</div>
+
+<script>
+  import { clamp, onVisible, prefersReducedMotion } from '../../scripts/motion';
+  import { lanes, phaseAt, phases, SPAN } from '../../data/process';
+
+  const pct = (w: number) => `${(w / SPAN) * 100}%`;
+
+  document.querySelectorAll<HTMLElement>('[data-process]').forEach((section) => {
+    const root = section.querySelector<HTMLElement>('[data-timeline]')!;
+    const bar = root.querySelector<HTMLElement>('[data-timeline-bar]')!;
+    const segs = [...root.querySelectorAll<HTMLElement>('[data-seg]')];
+    const head = root.querySelector<HTMLElement>('[data-playhead]')!;
+    const buttons = [...section.querySelectorAll<HTMLButtonElement>('[data-phase-btn]')];
+
+    let value = 1,
+      drag = false,
+      sweeping = false,
+      stopped = false,
+      shown = 0;
+
+    const render = () => {
+      const active = phaseAt(value);
+      head.style.left = pct(value);
+      head.classList.toggle('smooth', !(drag || sweeping));
+      bar.setAttribute('aria-valuenow', String(Math.round(value * 10) / 10));
+      bar.setAttribute('aria-valuetext', `${phases[active].name} phase`);
+      segs.forEach((s, i) => {
+        const on = i === active;
+        s.classList.toggle('bg-ink', on);
+        s.classList.toggle('text-ground', on);
+        s.classList.toggle('bg-ink/10', !on);
+        s.classList.toggle('text-muted', !on);
+      });
+      if (active === shown) return;
+      shown = active;
+      buttons.forEach((b, i) => {
+        const open = i === active;
+        b.setAttribute('aria-expanded', String(open));
+        const number = b.querySelector<HTMLElement>('[data-phase-number]')!;
+        number.classList.toggle('text-ink', open);
+        number.classList.toggle('text-muted', !open);
+        b.querySelector<HTMLElement>('[data-phase-icon]')!.classList.toggle('after:scale-y-0', open);
+        section.querySelector<HTMLElement>(`#phase-${i}`)!.dataset.open = String(open);
+      });
+    };
+
+    const user = (v: number) => {
+      stopped = true;
+      sweeping = false;
+      value = clamp(v, 0, SPAN);
+      render();
+    };
+    const at = (e: PointerEvent) => {
+      const r = bar.getBoundingClientRect();
+      return clamp((e.clientX - r.left) / r.width) * SPAN;
+    };
+
+    bar.addEventListener('pointerdown', (e) => {
+      bar.setPointerCapture(e.pointerId);
+      drag = true;
+      user(at(e));
+    });
+    bar.addEventListener('pointermove', (e) => drag && user(at(e)));
+    const end = () => ((drag = false), render());
+    bar.addEventListener('pointerup', end);
+    bar.addEventListener('pointercancel', end);
+    bar.addEventListener('keydown', (e) => {
+      const step = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 0.5 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -0.5 : 0;
+      if (step) {
+        e.preventDefault();
+        user(value + step);
+      }
+    });
+    buttons.forEach((b, i) => b.addEventListener('click', () => user(lanes[i].mid)));
+
+    // One sweep across the whole span the first time the timeline is seen.
+    if (!prefersReducedMotion()) {
+      onVisible(
+        root,
+        () => {
+          if (stopped) return;
+          sweeping = true;
+          const start = performance.now();
+          const tick = (now: number) => {
+            if (stopped) return;
+            const t = clamp((now - start) / 7500);
+            value = t * SPAN;
+            if (t < 1) requestAnimationFrame(tick);
+            else {
+              sweeping = false;
+              value = 1;
+            }
+            render();
+          };
+          requestAnimationFrame(tick);
+        },
+        0.4,
+        true,
+      );
+    }
+  });
+</script>

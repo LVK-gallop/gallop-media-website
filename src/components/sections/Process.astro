@@ -1,0 +1,58 @@
+---
+import More from '../ui/More.astro';
+import Reveal from '../ui/Reveal.astro';
+import Tag from '../ui/Tag.astro';
+import Timeline from './Timeline.astro';
+import { phases, process } from '../../data/process';
+import { block, display, plusIcon, shell } from '../../lib/styles';
+---
+
+<section id="process" data-tone="light" data-process tabindex="-1" aria-labelledby="process-title" class:list={[shell, block]}>
+  <Reveal as="h2" id="process-title" class:list={[display, 'max-w-[20ch]']}>{process.title}</Reveal>
+  <Reveal class="mt-6 max-w-[56ch] text-body-l text-muted">{process.answer}</Reveal>
+
+  <Timeline />
+
+  <div class="mt-12 border-b border-rule">
+    {
+      phases.map((p, i) => {
+        const open = i === 0;
+        return (
+          <div class="border-t border-rule">
+            <h3>
+              <button
+                type="button"
+                id={`phase-btn-${i}`}
+                data-phase-btn={i}
+                aria-expanded={open ? 'true' : 'false'}
+                aria-controls={`phase-${i}`}
+                class="grid w-full cursor-pointer grid-cols-[auto_1fr_auto] items-center gap-5 py-6 text-left md:gap-12 md:py-8"
+              >
+                <span data-phase-number class:list={['font-display text-display-xl transition-colors duration-500 ease-gallop', open ? 'text-ink' : 'text-muted']}>{p.number}</span>
+                <span>
+                  <span class="block font-display text-display-m md:text-display-l">{p.name}</span>
+                  <Tag class="mt-1 block text-muted">{p.time}</Tag>
+                </span>
+                <span aria-hidden="true" data-phase-icon class:list={[plusIcon, 'size-5 after:duration-500', open && 'after:scale-y-0']} />
+              </button>
+            </h3>
+            <div id={`phase-${i}`} role="region" aria-labelledby={`phase-btn-${i}`} data-open={String(open)} class="accordion">
+              <div>
+                <div class="grid gap-8 pb-10 md:grid-cols-12 md:gap-6">
+                  <p class="font-display text-display-m md:col-span-5 md:col-start-3">{p.description}</p>
+                  <ul class="space-y-3 text-muted md:col-span-5">
+                    {p.items.map((it) => <li class="border-t border-rule pt-3">{it}</li>)}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })
+    }
+  </div>
+  <p class="mt-10 max-w-[56ch] text-body-l">{process.closing}</p>
+  <More class="mt-10" label={process.moreLabel} id="process-team">
+    <p class="max-w-[64ch] pt-4 text-muted">{process.team}</p>
+  </More>
+</section>
