@@ -1,0 +1,41 @@
+---
+// Collapsible detail: keeps the full copy in the page while showing only the headline message by default.
+import { plusIcon } from '../../lib/styles';
+
+interface Props {
+  label?: string;
+  class?: string;
+  id: string;
+}
+const { label = 'Read more', class: className = '', id } = Astro.props;
+---
+
+<div class={className} data-more>
+  <div id={id} data-open="false" class="accordion"><div class="pt-1 pb-4"><slot /></div></div>
+  <button
+    type="button"
+    aria-expanded="false"
+    aria-controls={id}
+    data-label={label}
+    class="glass glass-pill inline-flex min-h-11 cursor-pointer items-center gap-3 px-5 py-3 font-label text-label font-medium uppercase tracking-[.08em] transition-colors duration-150 ease-gallop hover:bg-ink/10"
+  >
+    <span data-more-text>{label}</span>
+    <span aria-hidden="true" data-more-icon class:list={[plusIcon, 'size-3 after:duration-300']}></span>
+  </button>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-more]').forEach((root) => {
+    const button = root.querySelector<HTMLButtonElement>(':scope > button')!;
+    const panel = root.querySelector<HTMLElement>(':scope > .accordion')!;
+    const text = button.querySelector<HTMLElement>('[data-more-text]')!;
+    const icon = button.querySelector<HTMLElement>('[data-more-icon]')!;
+    button.addEventListener('click', () => {
+      const open = panel.dataset.open !== 'true';
+      panel.dataset.open = String(open);
+      button.setAttribute('aria-expanded', String(open));
+      text.textContent = open ? 'Show less' : button.dataset.label!;
+      icon.classList.toggle('after:scale-y-0', open);
+    });
+  });
+</script>
