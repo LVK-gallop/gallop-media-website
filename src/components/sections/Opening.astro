@@ -1,0 +1,28 @@
+---
+import FlutedHorse from '../horse/FlutedHorse.astro';
+import Tag from '../ui/Tag.astro';
+import { opening } from '../../data/opening';
+import { label } from '../../lib/styles';
+---
+
+<section data-tone="dark" aria-label="Opening" class="px-[var(--site-margin)] pb-10 pt-24 md:pt-28">
+  <div data-static-stage data-opening class="on-dark relative mx-auto h-[calc(100svh-8rem)] max-h-[920px] min-h-[560px] max-w-[1680px] overflow-hidden rounded-[32px] border border-rule bg-black">
+    <FlutedHorse class="absolute inset-0" />
+    <div class="absolute inset-x-6 top-6 flex justify-between sm:inset-x-10 sm:top-8">
+      <Tag class="text-muted" data-frame>FR 0001</Tag>
+      <Tag class="text-muted">{opening.fps}</Tag>
+    </div>
+    <p class="absolute bottom-8 left-6 max-w-[15ch] text-pretty font-display text-display-m sm:bottom-12 sm:left-10 md:text-display-l lg:max-w-[18ch]">{opening.label}</p>
+    <span aria-hidden="true" class:list={[label, 'cue absolute bottom-8 right-6 text-center text-muted sm:bottom-12 sm:right-10']}>{opening.scrollCue}</span>
+  </div>
+</section>
+
+<script>
+  // Frame counter follows the horse's current pose.
+  document.querySelectorAll<HTMLElement>('[data-opening]').forEach((card) => {
+    const frame = card.querySelector<HTMLElement>('[data-frame]')!;
+    card.addEventListener('horse:pose', (e) => {
+      frame.textContent = `FR ${String((e as CustomEvent<number>).detail + 1).padStart(4, '0')}`;
+    });
+  });
+</script>

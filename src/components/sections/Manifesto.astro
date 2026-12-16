@@ -1,0 +1,37 @@
+---
+// Words light up from muted to ink as the paragraph scrolls through the viewport.
+import { manifesto } from '../../data/opening';
+import { shell } from '../../lib/styles';
+
+const words = manifesto.split(' ');
+---
+
+<section data-tone="dark" aria-label="Manifesto" class:list={[shell, 'py-28 lg:py-44']}>
+  <p data-manifesto class="max-w-[1180px] text-pretty font-display text-display-m md:text-display-l">
+    {words.map((w) => <span class="lit">{w}{' '}</span>)}
+  </p>
+</section>
+
+<script>
+  import { clamp, prefersReducedMotion } from '../../scripts/motion';
+
+  document.querySelectorAll<HTMLElement>('[data-manifesto]').forEach((el) => {
+    const words = [...el.children] as HTMLElement[];
+    const light = (lit: number) =>
+      words.forEach((w, i) => {
+        w.classList.toggle('text-ink', i < lit);
+        w.classList.toggle('text-muted', i >= lit);
+      });
+    if (prefersReducedMotion()) return light(words.length);
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const r = el.getBoundingClientRect();
+      light(Math.round(clamp((innerHeight * 0.8 - r.top) / (r.height + innerHeight * 0.05)) * words.length));
+    };
+    update();
+    addEventListener('scroll', () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    }, { passive: true });
+  });
+</script>

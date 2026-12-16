@@ -94,5 +94,7 @@
   @keyframes ring { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   .cue::after { content: ''; display: block; width: 1px; height: 40px; margin: 8px auto 0; background: linear-gradient(var(--ink), transparent); animation: cue 2s var(--ease-gallop) infinite; transform-origin: top; }
   @keyframes cue { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
-  .lit { transition: color 400ms var(--ease-gallop); }
+  /* Manifesto words: muted until lit by script; fully lit when JavaScript is unavailable. */
+  .lit { color: var(--muted); transition: color 400ms var(--ease-gallop); }
+  :root:not(.js) .lit { color: var(--ink); }
 }
