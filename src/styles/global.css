@@ -22,6 +22,8 @@
   --font-sans: 'Geist Variable', sans-serif;
   --font-medium-ui: 'Geist Variable', sans-serif;
   --font-display: 'Instrument Serif', serif;
+  /* Designer update: Opening label and Manifesto only. */
+  --font-abhaya: 'Abhaya Libre', serif;
   --font-mono: 'Geist Mono Variable', monospace;
   --font-label: 'Geist Mono Variable', monospace;
   --text-display-xl: 96px;
