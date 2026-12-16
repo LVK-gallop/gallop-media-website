@@ -1,1 +1,87 @@
-@import "tailwindcss";
+@import 'tailwindcss';
+@import './effects.css';
+
+/* The designer's Figma Make export lives in /code for reference only; keep its classes out of the build. */
+@source not '../../code';
+
+@theme {
+  --color-black: #0a0a0a;
+  --color-graphite: #1a1a1a;
+  --color-steel: #9a9a96;
+  --color-paper: #f5f5f2;
+  --color-slate: #5c5c5a;
+  --color-bright-maroon: #c42a48;
+  --color-deep-maroon: #9b1632;
+  --color-dark-maroon: #6e0e23;
+  --color-white: #ffffff;
+  --color-ground: var(--ground);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  /* Self-hosted through Fontsource (see Layout.astro). Weights come from the variable fonts. */
+  --font-sans: 'Geist Variable', sans-serif;
+  --font-medium-ui: 'Geist Variable', sans-serif;
+  --font-display: 'Instrument Serif', serif;
+  --font-mono: 'Geist Mono Variable', monospace;
+  --font-label: 'Geist Mono Variable', monospace;
+  --text-display-xl: 96px;
+  --text-display-xl--line-height: 96px;
+  --text-display-l: 56px;
+  --text-display-l--line-height: 58px;
+  --text-display-m: 32px;
+  --text-display-m--line-height: 36px;
+  --text-body-l: 20px;
+  --text-body-l--line-height: 30px;
+  --text-body-m: 16px;
+  --text-body-m--line-height: 24px;
+  --text-body-s: 13px;
+  --text-body-s--line-height: 20px;
+  --text-data-m: 32px;
+  --text-data-m--line-height: 36px;
+  --text-data-xl: 72px;
+  --text-data-xl--line-height: 72px;
+  --text-ui: 14px;
+  --text-ui--line-height: 16px;
+  --text-label: 12px;
+  --text-label--line-height: 16px;
+  --ease-gallop: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Registered colour tokens so the whole page can glide between dark and light in one continuous flow. */
+@property --ground { syntax: '<color>'; inherits: true; initial-value: #0a0a0a; }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #f5f5f2; }
+@property --muted { syntax: '<color>'; inherits: true; initial-value: #9a9a96; }
+@property --rule { syntax: '<color>'; inherits: true; initial-value: #3a3a38; }
+@property --horse { syntax: '<color>'; inherits: true; initial-value: #c42a48; }
+@property --sx { syntax: '<percentage>'; inherits: true; initial-value: 78%; }
+@property --sy { syntax: '<percentage>'; inherits: true; initial-value: 108%; }
+
+@layer base {
+  :root {
+    --ground: var(--color-black);
+    --ink: var(--color-paper);
+    --muted: var(--color-steel);
+    --rule: color-mix(in srgb, var(--color-steel) 28%, var(--color-black));
+    --horse: var(--color-bright-maroon);
+    --site-margin: 24px;
+    transition: --ground 600ms var(--ease-gallop), --ink 600ms var(--ease-gallop), --muted 600ms var(--ease-gallop), --rule 600ms var(--ease-gallop), --horse 600ms var(--ease-gallop);
+  }
+  :root[data-tone='light'] {
+    --ground: var(--color-paper);
+    --ink: var(--color-black);
+    --muted: var(--color-slate);
+    --rule: color-mix(in srgb, var(--color-slate) 30%, var(--color-paper));
+    --horse: var(--color-deep-maroon);
+  }
+  @media (min-width: 768px) { :root { --site-margin: 48px; } }
+  @media (min-width: 1280px) { :root { --site-margin: 96px; } }
+  @media (min-width: 1600px) { :root { --site-margin: 120px; } }
+  [hidden] { display: none !important; }
+  html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; scroll-behavior: smooth; scroll-padding-top: 96px; }
+  body { background: var(--ground); color: var(--ink); font-family: var(--font-sans); font-size: var(--text-body-m); line-height: var(--text-body-m--line-height); }
+  h1, h2, h3 { letter-spacing: -0.01em; }
+  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab'], [role='slider']):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+  }
+}

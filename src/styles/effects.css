@@ -1,0 +1,98 @@
+/* Surfaces, glass, motion and the horse. Ported from the designer's index.css. */
+@layer components {
+  /* Surfaces that are always dark (stages, film) keep light ink whatever the page tone is. */
+  .on-dark, .stage {
+    --ground: var(--color-black);
+    --ink: var(--color-paper);
+    --muted: var(--color-steel);
+    --rule: color-mix(in srgb, var(--color-steel) 28%, var(--color-black));
+    --horse: var(--color-bright-maroon);
+    color: var(--ink);
+  }
+
+  /* Liquid glass: tinted from the ink token, lit edge keyline, pointer-tracked specular, inner depth. */
+  .glass {
+    position: relative; isolation: isolate; overflow: hidden; border-radius: 24px;
+    background:
+      linear-gradient(135deg, color-mix(in srgb, var(--ink) 15%, transparent), color-mix(in srgb, var(--ink) 3%, transparent) 48%, color-mix(in srgb, var(--ink) 9%, transparent));
+    -webkit-backdrop-filter: blur(18px) saturate(180%) brightness(1.06);
+    backdrop-filter: blur(18px) saturate(180%) brightness(1.06);
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--ink) 38%, transparent),
+      inset 0 -12px 24px -12px color-mix(in srgb, var(--ink) 10%, transparent),
+      0 28px 40px -28px color-mix(in srgb, var(--color-black) 70%, transparent);
+  }
+  .glass::before {
+    content: ''; position: absolute; inset: 0; z-index: 1; padding: 1px; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(140deg, color-mix(in srgb, var(--ink) 75%, transparent), transparent 30%, transparent 62%, color-mix(in srgb, var(--ink) 38%, transparent));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  .glass::after {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .35;
+    background: radial-gradient(240px circle at var(--mx, 25%) var(--my, 0%), color-mix(in srgb, var(--ink) 26%, transparent), transparent 65%);
+    transition: opacity 300ms var(--ease-gallop);
+  }
+  .glass:hover::after { opacity: 1; }
+  .glass-pill { border-radius: 999px; }
+  .glass-dark { background: linear-gradient(135deg, color-mix(in srgb, var(--color-black) 62%, transparent), color-mix(in srgb, var(--color-black) 38%, transparent)); }
+  /* Glass sitting over a stage or film always gets a dark scrim so text keeps AA contrast on the maroon glow. */
+  .stage .glass, .glass.on-dark {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--color-black) 66%, transparent), color-mix(in srgb, var(--color-black) 46%, transparent));
+  }
+  @media (min-width: 640px) {
+    .film-controls {
+      --ground: var(--color-black); --ink: var(--color-paper); --muted: var(--color-steel);
+      --rule: color-mix(in srgb, var(--color-steel) 28%, var(--color-black)); color: var(--ink);
+    }
+    .film-controls .glass { background: linear-gradient(135deg, color-mix(in srgb, var(--color-black) 66%, transparent), color-mix(in srgb, var(--color-black) 46%, transparent)); }
+  }
+  .glow-fill {
+    position: absolute; inset: 0; z-index: -1; opacity: 0; pointer-events: none;
+    background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--color-bright-maroon) 60%, transparent), transparent 70%);
+    transition: opacity 300ms var(--ease-gallop);
+  }
+  .glass:hover .glow-fill, .glow-fill[data-on='true'] { opacity: 1; }
+
+  /* Stage: the approved maroon glow on black. Lives behind film, product and diagrams, never behind marks. */
+  .stage {
+    background:
+      radial-gradient(70% 90% at var(--sx) var(--sy), color-mix(in srgb, var(--color-bright-maroon) 62%, transparent) 0, color-mix(in srgb, var(--color-dark-maroon) 78%, transparent) 42%, transparent 78%),
+      var(--color-black);
+    transition: --sx 600ms var(--ease-gallop), --sy 600ms var(--ease-gallop);
+  }
+  /* Reeded glass overlay: vertical flutes that blur and bend what sits behind them. */
+  .flute {
+    position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit;
+    background: repeating-linear-gradient(90deg,
+      color-mix(in srgb, var(--color-white) 16%, transparent) 0, transparent 2px, transparent 7px,
+      color-mix(in srgb, var(--color-black) 38%, transparent) 17px, color-mix(in srgb, var(--color-black) 8%, transparent) 22px);
+    background-size: 22px 100%;
+    -webkit-backdrop-filter: blur(2.5px) saturate(135%); backdrop-filter: blur(2.5px) saturate(135%);
+  }
+
+  /* Reveal: content is hidden only once JavaScript has marked <html class="js">, so it never disappears without JS. */
+  .rv { transition: opacity 300ms var(--ease-gallop), transform 600ms var(--ease-gallop); }
+  :root.js .rv:not([data-seen='true']) { opacity: 0; transform: translateY(20px); }
+
+  .horse { container-type: inline-size; position: relative; aspect-ratio: 234.6 / 118.83; min-width: 120px; color: var(--horse); }
+  .horse-layer { position: absolute; inset: 0; margin: 0; white-space: pre; overflow: hidden; font-family: var(--font-mono); font-weight: 600; font-size: 1.634cqw; line-height: 1.634cqw; }
+  .horse-t3 { opacity: .16; } .horse-t2 { opacity: .3; } .horse-t1 { opacity: .55; }
+  .horse-run { --hw: 232px; position: relative; height: calc(var(--hw) * .5065); }
+  .horse-run > .horse { position: absolute; top: 0; width: var(--hw); left: calc(var(--p, 0) * (100% - var(--hw))); }
+  @media (min-width: 768px) { .horse-run { --hw: 420px; } }
+
+  .accordion { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 500ms var(--ease-gallop); }
+  .accordion[data-open='true'] { grid-template-rows: 1fr; }
+  .accordion > div { overflow: hidden; visibility: hidden; transition: visibility 0s 500ms; }
+  .accordion[data-open='true'] > div { visibility: visible; transition-delay: 0s; }
+
+  .swap { animation: swap 450ms var(--ease-gallop); }
+  @keyframes swap { from { opacity: 0; transform: translateY(10px); } }
+  .smooth { transition: transform 600ms var(--ease-gallop), left 600ms var(--ease-gallop), opacity 300ms var(--ease-gallop); }
+  .ring-progress { animation: ring 7s linear forwards; }
+  @keyframes ring { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  .cue::after { content: ''; display: block; width: 1px; height: 40px; margin: 8px auto 0; background: linear-gradient(var(--ink), transparent); animation: cue 2s var(--ease-gallop) infinite; transform-origin: top; }
+  @keyframes cue { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+  .lit { transition: color 400ms var(--ease-gallop); }
+}

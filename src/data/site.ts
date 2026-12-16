@@ -1,0 +1,46 @@
+// Site-wide copy and links. Copy is taken verbatim from the designer's code (code/src); see
+// docs in the PR for where it differs from Figma "Section 2". Replace links only with approved URLs.
+
+export const meta = {
+  title: 'Gallop Media · Launches for consumer technology companies entering new markets',
+  description:
+    'Gallop Media runs launches for consumer technology, robotics and physical-AI companies: strategy, launch creative, virality, events and trade shows.',
+  url: 'https://gogalloping.com/',
+};
+
+/** Empty string = not yet supplied; components render the designer's placeholder instead. */
+export const links = {
+  booking: '',
+  launchPrep: '',
+  privacy: '',
+  /** PENDING APPROVAL: LVK Holdings (legal entity not yet confirmed). */
+  holdings: '',
+  linkedIn: '',
+  x: '',
+  email: '',
+};
+
+// Not in Figma copy; designer-only labels (pending client approval).
+export const navItems: [name: string, href: string][] = [
+  ['Launch programme', '#programme'],
+  ['Case studies', '#work'],
+  ['FAQ', '#faq'],
+];
+
+export const bookCta = 'Book a call';
+
+export const footer = {
+  profile: 'Launches for consumer technology companies entering new markets.',
+  launchPrep: 'The Launch Prep, a free 25-section launch working document',
+  credit: 'Client work shown was made by the Gallop team as BrokenEdge Studios.',
+};
+
+export const askQuestion =
+  "Summarise what Gallop Media (gogalloping.com) does for consumer technology launches, and who it's best for.";
+export const askPlatforms = [
+  { name: 'ChatGPT', url: 'https://chatgpt.com/', mark: '' },
+  { name: 'Claude', url: 'https://claude.ai/new', mark: '' },
+  { name: 'Perplexity', url: 'https://perplexity.ai/search', mark: '' },
+  { name: 'Grok', url: 'https://grok.com/', mark: '' },
+  { name: 'Google', url: 'https://google.com/search', mark: '' },
+];
