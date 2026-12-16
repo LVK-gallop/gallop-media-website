@@ -1,0 +1,18 @@
+---
+import CountUp from '../ui/CountUp.astro';
+import { heroStats } from '../../data/hero';
+---
+
+<dl
+  class="glass on-dark z-20 mt-4 grid grid-cols-3 gap-x-4 p-5 lg:absolute lg:bottom-8 lg:right-8 lg:mt-0 lg:grid-cols-1 lg:gap-y-4 lg:p-6"
+  style="transform:translate3d(calc(var(--px, 0) * 14px), calc(var(--py, 0) * 10px), 0);transition:transform 600ms var(--ease-gallop)"
+>
+  {
+    heroStats.map(({ caption, ...stat }) => (
+      <div class="flex flex-col lg:border-t lg:border-rule lg:pt-3 lg:first:border-0 lg:first:pt-0">
+        <dt class="order-2 mt-1 text-body-s text-muted">{caption}</dt>
+        <dd class="order-1 font-mono text-body-l tracking-[-.02em] sm:text-data-m"><CountUp {...stat} /></dd>
+      </div>
+    ))
+  }
+</dl>

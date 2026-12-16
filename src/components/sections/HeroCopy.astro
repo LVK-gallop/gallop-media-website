@@ -1,0 +1,15 @@
+---
+import { hero } from '../../data/hero';
+import { button } from '../../lib/styles';
+---
+
+<div
+  class="glass on-dark z-20 mt-4 p-6 lg:absolute lg:bottom-8 lg:left-8 lg:mt-0 lg:max-w-[460px] lg:p-8"
+  style="transform:translate3d(calc(var(--px, 0) * -10px), calc(var(--py, 0) * -8px), 0);transition:transform 600ms var(--ease-gallop)"
+>
+  <p class="text-body-l">{hero.subhead}</p>
+  <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+    <a href="#booking" class={button}>{hero.cta}</a>
+    <p class="text-body-m text-muted">{hero.ctaNote}</p>
+  </div>
+</div>

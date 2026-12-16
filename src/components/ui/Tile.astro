@@ -1,0 +1,10 @@
+---
+// Glass tile with a maroon glow that follows the pointer on hover (always on with `on`).
+interface Props {
+  class?: string;
+  on?: boolean;
+}
+const { class: className = '', on = false } = Astro.props;
+---
+
+<div class:list={['glass on-dark group', className]}><span class="glow-fill" data-on={String(on)} aria-hidden="true"></span><slot /></div>

@@ -1,0 +1,29 @@
+---
+import AssetMark from '../ui/AssetMark.astro';
+import Reveal from '../ui/Reveal.astro';
+import Tile from '../ui/Tile.astro';
+import { awardBadge, proof, proofClients } from '../../data/hero';
+import { shell } from '../../lib/styles';
+---
+
+<section data-tone="dark" aria-labelledby="proof-title" class:list={[shell, 'pb-24 lg:pb-40']}>
+  <Reveal as="h2" id="proof-title" class="max-w-[44ch] text-body-l text-muted">{proof.lead}</Reveal>
+  <ul class="mt-10 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+    {
+      proofClients.map((c) => (
+        <li>
+          <Tile class="flex min-h-[140px] items-center justify-center p-6 text-center font-display text-display-m lg:min-h-[200px]">
+            {c.logo ? <AssetMark item={{ src: c.logo, alt: c.name, label: c.name }} /> : c.name}
+          </Tile>
+        </li>
+      ))
+    }
+  </ul>
+  <div class="mt-3 grid gap-3 lg:mt-4 lg:grid-cols-2 lg:gap-4">
+    <Tile class="flex flex-wrap items-center justify-between gap-4 p-6 lg:p-8">
+      <p class="text-body-l">{proof.award}</p>
+      <AssetMark item={awardBadge} />
+    </Tile>
+    <Tile on class="p-6 lg:p-8"><p class="text-body-m">{proof.nda}</p></Tile>
+  </div>
+</section>

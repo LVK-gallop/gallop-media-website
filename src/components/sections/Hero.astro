@@ -1,0 +1,54 @@
+---
+import FilmStage from '../ui/FilmStage.astro';
+import Placeholder from '../ui/Placeholder.astro';
+import Reveal from '../ui/Reveal.astro';
+import HeroCopy from './HeroCopy.astro';
+import HeroStats from './HeroStats.astro';
+import { filmQuotes, hero, heroFilm } from '../../data/hero';
+import { grid, shell } from '../../lib/styles';
+---
+
+<section data-tone="dark" data-hero aria-labelledby="hero-title" class:list={[shell, 'py-20 lg:py-32']}>
+  <Reveal class="max-w-[1280px]">
+    <h1 id="hero-title" class="text-pretty font-display text-display-m md:text-display-l">
+      {hero.titleLead} <span class="text-muted">{hero.titleMuted}</span>
+    </h1>
+  </Reveal>
+  <FilmStage class="mt-12 lg:mt-16" film={heroFilm} name={hero.filmName} autoplay stageClass="lg:aspect-[16/8]">
+    <span slot="top-left" class="glass glass-pill hidden px-4 py-3 font-label text-label font-medium uppercase tracking-[.08em] md:inline-block">{heroFilm.duration}</span>
+    <HeroCopy />
+    <HeroStats />
+  </FilmStage>
+  <div class:list={[grid, 'mt-8 gap-y-4']}>
+    <div class="col-span-4 md:col-span-8">
+      {
+        filmQuotes.length ? (
+          filmQuotes.map(({ quote, speaker }) => (
+            <figure class="mb-4">
+              <blockquote class="text-body-m">{quote}</blockquote>
+              <figcaption class="mt-2 text-ui text-muted">{speaker}</figcaption>
+            </figure>
+          ))
+        ) : (
+          <Placeholder>{hero.quotesPlaceholder}</Placeholder>
+        )
+      }
+    </div>
+    <p class="col-span-4 text-body-s text-muted md:col-span-4 md:text-right">{hero.disclaimer}</p>
+  </div>
+</section>
+
+<script>
+  import { clamp, prefersReducedMotion } from '../../scripts/motion';
+
+  // The glass panels over the film drift gently against the pointer (parallax).
+  if (!prefersReducedMotion()) {
+    document.querySelectorAll<HTMLElement>('[data-hero]').forEach((el) =>
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--px', String(clamp((e.clientX - r.left) / r.width) * 2 - 1));
+        el.style.setProperty('--py', String(clamp((e.clientY - r.top) / r.height) * 2 - 1));
+      }),
+    );
+  }
+</script>
