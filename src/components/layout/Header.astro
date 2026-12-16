@@ -1,0 +1,62 @@
+---
+import Wordmark from '../ui/Wordmark.astro';
+import { bookCta, navItems } from '../../data/site';
+import { button, shell } from '../../lib/styles';
+---
+
+<header class="fixed inset-x-0 top-0 z-40" data-header>
+  <span aria-hidden="true" data-scroll-progress class="absolute inset-x-0 top-0 h-0.5 origin-left bg-ink" style="transform:scaleX(0)"></span>
+  <div class:list={[shell, 'flex items-center justify-between gap-4 pt-4']}>
+    <Wordmark />
+    <nav aria-label="Main navigation" class="glass glass-pill hidden items-center gap-1 p-1.5 lg:flex">
+      {navItems.map(([name, href]) => (
+        <a href={href} class="inline-flex min-h-11 items-center rounded-full px-5 text-ui transition-colors duration-150 ease-gallop hover:bg-ink/10">{name}</a>
+      ))}
+    </nav>
+    <a href="#booking" class:list={[button, 'hidden lg:inline-flex']}>{bookCta}</a>
+    <button type="button" data-menu-trigger class="glass glass-pill min-h-11 min-w-11 cursor-pointer px-5 text-ui lg:hidden" aria-expanded="false" aria-controls="mobile-navigation">Menu</button>
+  </div>
+  <nav id="mobile-navigation" aria-label="Mobile navigation" hidden class="glass mx-[var(--site-margin)] mt-3 p-2 lg:hidden">
+    {[...navItems, [bookCta, '#booking']].map(([name, href]) => (
+      <a href={href} class="flex min-h-12 items-center rounded-2xl px-4 hover:bg-ink/10">{name}</a>
+    ))}
+  </nav>
+</header>
+
+<script>
+  import { clamp } from '../../scripts/motion';
+
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const bar = header.querySelector<HTMLElement>('[data-scroll-progress]')!;
+  const trigger = header.querySelector<HTMLButtonElement>('[data-menu-trigger]')!;
+  const menu = header.querySelector<HTMLElement>('#mobile-navigation')!;
+
+  // Reading progress bar along the top edge.
+  const update = () => {
+    const h = document.documentElement;
+    bar.style.transform = `scaleX(${clamp(h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight))})`;
+  };
+  update();
+  addEventListener('scroll', update, { passive: true });
+
+  // Mobile menu: toggle, Escape closes and returns focus, links move focus to their target.
+  const setOpen = (open: boolean) => {
+    menu.hidden = !open;
+    trigger.setAttribute('aria-expanded', String(open));
+    trigger.textContent = open ? 'Close' : 'Menu';
+  };
+  trigger.addEventListener('click', () => setOpen(menu.hidden === true));
+  header.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !menu.hidden) {
+      setOpen(false);
+      trigger.focus();
+    }
+  });
+  menu.querySelectorAll<HTMLAnchorElement>('a').forEach((a) =>
+    a.addEventListener('click', () => {
+      setOpen(false);
+      const href = a.getAttribute('href')!;
+      requestAnimationFrame(() => document.querySelector<HTMLElement>(href)?.focus({ preventScroll: true }));
+    }),
+  );
+</script>

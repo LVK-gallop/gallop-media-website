@@ -1,0 +1,13 @@
+---
+// One-time reveal wrapper (designer's <Reveal>). Behaviour lives in scripts/page-effects.ts.
+type RevealTag = 'div' | 'h2' | 'h3' | 'p' | 'li' | 'section' | 'article';
+interface Props {
+  as?: RevealTag;
+  class?: string;
+  delay?: number;
+  id?: string;
+}
+const { as: Tag = 'div', class: className = '', delay = 0, id } = Astro.props;
+---
+
+<Tag id={id} class:list={['rv', className]} data-delay={delay || undefined}><slot /></Tag>

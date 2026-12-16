@@ -1,0 +1,22 @@
+---
+// The official wordmark SVG used as a mask, so it follows Paper-on-dark / Black-on-light without being redrawn.
+import { asset } from '../../lib/styles';
+
+interface Props {
+  class?: string;
+  home?: boolean;
+}
+const { class: className = 'w-[148px] sm:w-[184px]', home = true } = Astro.props;
+const url = `url(${asset('gallop-compact.svg')})`;
+const style = `-webkit-mask-image:${url};mask-image:${url};-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat`;
+---
+
+{
+  home ? (
+    <a href="#top" aria-label="Gallop Media home" class="inline-flex min-h-11 w-fit items-center">
+      <span role="img" aria-label="Gallop Media" class:list={['block aspect-[476/72] bg-ink', className]} style={style} />
+    </a>
+  ) : (
+    <span role="img" aria-label="Gallop Media" class:list={['block aspect-[476/72] bg-ink', className]} style={style} />
+  )
+}

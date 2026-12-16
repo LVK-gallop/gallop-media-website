@@ -1,0 +1,10 @@
+---
+// Mono uppercase label (designer's <Tag>).
+import type { HTMLAttributes } from 'astro/types';
+import { label } from '../../lib/styles';
+
+type Props = HTMLAttributes<'span'>;
+const { class: className = '', ...rest } = Astro.props;
+---
+
+<span class:list={[label, className]} {...rest}><slot /></span>

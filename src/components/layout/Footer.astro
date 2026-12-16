@@ -1,0 +1,58 @@
+---
+import Placeholder from '../ui/Placeholder.astro';
+import Tag from '../ui/Tag.astro';
+import Wordmark from '../ui/Wordmark.astro';
+import ContactRow from './ContactRow.astro';
+import { askPlatforms, askQuestion, footer, links } from '../../data/site';
+import { grid, shell, textLink } from '../../lib/styles';
+---
+
+<footer data-tone="dark" class:list={[shell, 'pb-12']}>
+  <div class:list={[grid, 'gap-y-12']}>
+    <div class="col-span-4 md:col-span-5">
+      <p class="max-w-[24ch] font-display text-display-m">{footer.profile}</p>
+      <div class="mt-4">
+        {
+          links.launchPrep ? (
+            <a class={textLink} href={links.launchPrep}>{footer.launchPrep}</a>
+          ) : (
+            <div class="py-2"><span>{footer.launchPrep}</span> <Placeholder>[LAUNCH PREP URL — INSERT]</Placeholder></div>
+          )
+        }
+      </div>
+    </div>
+    <div class="col-span-4 md:col-span-7 md:col-start-6">
+      <ContactRow name="Email" href={links.email ? `mailto:${links.email}` : ''} pending="[EMAIL ADDRESS — INSERT]" />
+      <ContactRow name="LinkedIn" href={links.linkedIn} pending="[LINKEDIN URL — INSERT]" />
+      <ContactRow name="X" href={links.x} pending="[X URL — INSERT]" />
+      <div class="border-t border-rule"></div>
+    </div>
+  </div>
+  <div class="mt-16 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 text-body-s text-muted">
+    <p>{footer.credit}</p>
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-1">
+      {links.privacy ? <a class={textLink} href={links.privacy}>Privacy policy</a> : <span>Privacy policy <Placeholder>[PRIVACY POLICY URL — INSERT]</Placeholder></span>}
+      {links.holdings ? <a class={textLink} href={links.holdings}>LVK Holdings</a> : <span>LVK Holdings <Placeholder>[LVK HOLDINGS URL — INSERT]</Placeholder></span>}
+      <nav aria-label="Ask AI" class="flex flex-wrap items-center gap-x-2">
+        <Tag>Ask AI</Tag>
+        <ul class="flex flex-wrap">
+          {
+            askPlatforms.map(({ name, url, mark }) => (
+              <li>
+                <a
+                  data-name={`[${name} OFFICIAL MARK — INSERT]`}
+                  aria-label={`Ask ${name} about Gallop Media`}
+                  href={`${url}?q=${encodeURIComponent(askQuestion)}`}
+                  class:list={[textLink, 'min-w-11 justify-center px-2 text-ui hover:text-ink']}
+                >
+                  {mark ? <img src={mark} alt="" loading="lazy" class="h-8 w-auto" /> : name}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+  </div>
+  <div class="mt-20 lg:mt-32"><Wordmark class="w-full" home={false} /></div>
+</footer>

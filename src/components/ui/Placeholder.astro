@@ -1,0 +1,11 @@
+---
+// Visible placeholder for content not yet supplied or approved (designer's <Ph>). Always real text.
+import Tag from './Tag.astro';
+
+interface Props {
+  class?: string;
+}
+const { class: className = 'text-muted' } = Astro.props;
+---
+
+<Tag class:list={['max-w-[44ch] break-words', className]} data-placeholder><slot /></Tag>

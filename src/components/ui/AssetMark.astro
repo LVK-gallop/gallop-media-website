@@ -1,0 +1,12 @@
+---
+// An approved image mark when one exists, otherwise its placeholder label.
+import type { ImageSlot } from '../../data/types';
+import Placeholder from './Placeholder.astro';
+
+interface Props {
+  slot: ImageSlot;
+}
+const { slot } = Astro.props;
+---
+
+{slot.src ? <img src={slot.src} alt={slot.alt} loading="lazy" class="h-8 w-auto" /> : <Placeholder>{slot.label}</Placeholder>}

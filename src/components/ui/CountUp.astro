@@ -1,0 +1,12 @@
+---
+// Number that counts up once when seen. The final value is server-rendered (readable without JS);
+// page-effects.ts animates it. Screen readers always get the final value.
+import type { Stat } from '../../data/types';
+
+type Props = Omit<Stat, 'caption'> & { duration?: number };
+const { to, prefix = '', suffix = '', duration = 1100 } = Astro.props;
+---
+
+<span aria-label={`${prefix}${to}${suffix}`} data-count-to={to} data-count-duration={duration}
+  ><span aria-hidden="true">{prefix}<span data-count-value>{to}</span>{suffix}</span></span
+>
