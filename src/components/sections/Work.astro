@@ -1,0 +1,82 @@
+---
+import Reveal from '../ui/Reveal.astro';
+import CaseStudy from './CaseStudy.astro';
+import { caseStudies, work } from '../../data/case-studies';
+import { display, grid, shell } from '../../lib/styles';
+---
+
+<section id="work" data-tone="light" data-work tabindex="-1" aria-labelledby="work-title" class:list={[shell, 'pb-24 lg:pb-40']}>
+  <div class:list={[grid, 'gap-y-6']}>
+    <Reveal as="h2" id="work-title" class:list={[display, 'col-span-4 max-w-[18ch] md:col-span-6']}>{work.title}</Reveal>
+    <Reveal class="col-span-4 text-muted md:col-span-5 md:col-start-8 md:self-end" delay={100}><p>{work.answer}</p></Reveal>
+  </div>
+  <nav aria-label="Case studies" class="glass glass-pill sticky top-20 z-10 mx-auto mt-10 flex w-fit max-w-full flex-wrap justify-center gap-1 p-1">
+    {
+      caseStudies.map((c, i) => (
+        <a
+          href={`#${c.slug}`}
+          data-case-link={c.slug}
+          aria-current={i === 0 ? 'true' : undefined}
+          class:list={[
+            'flex min-h-11 items-center rounded-full px-4 font-label text-label font-medium uppercase tracking-[.08em] transition-colors duration-300 ease-gallop',
+            i === 0 ? 'bg-ink text-ground' : 'text-muted hover:text-ink',
+          ]}
+        >
+          {c.client}
+        </a>
+      ))
+    }
+  </nav>
+  <div class="mt-12 space-y-24 lg:space-y-40">
+    {caseStudies.map((project, i) => <CaseStudy project={project} index={i} />)}
+  </div>
+</section>
+
+<script>
+  // Sticky case-study nav highlights the case study in the middle of the viewport.
+  document.querySelectorAll<HTMLElement>('[data-work]').forEach((section) => {
+    const links = [...section.querySelectorAll<HTMLAnchorElement>('[data-case-link]')];
+    const setCurrent = (slug: string) =>
+      links.forEach((a) => {
+        const on = a.dataset.caseLink === slug;
+        if (on) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+        a.classList.toggle('bg-ink', on);
+        a.classList.toggle('text-ground', on);
+        a.classList.toggle('text-muted', !on);
+        a.classList.toggle('hover:text-ink', !on);
+      });
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && setCurrent(e.target.id)), { rootMargin: '-40% 0px -55% 0px' });
+    links.forEach((a) => {
+      const el = document.getElementById(a.dataset.caseLink!);
+      if (el) io.observe(el);
+    });
+  });
+
+  // Case-study tabs: click or Left/Right arrows switch the panel (roving tabindex).
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+    let current = 0;
+    const select = (n: number, focus = false) => {
+      current = n;
+      tabs.forEach((t, i) => {
+        const on = i === n;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        t.classList.toggle('bg-ink', on);
+        t.classList.toggle('text-ground', on);
+        t.classList.toggle('text-muted', !on);
+        t.classList.toggle('hover:text-ink', !on);
+      });
+      panels.forEach((p, i) => (p.hidden = i !== n));
+      if (focus) tabs[n].focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') select((current + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length, true);
+      });
+    });
+  });
+</script>

@@ -1,0 +1,98 @@
+---
+import AssetMark from '../ui/AssetMark.astro';
+import FilmStage from '../ui/FilmStage.astro';
+import FrameMarks from '../ui/FrameMarks.astro';
+import Placeholder from '../ui/Placeholder.astro';
+import Tag from '../ui/Tag.astro';
+import MacroSlot from './MacroSlot.astro';
+import { work, type CaseStudy } from '../../data/case-studies';
+import { grid, label, textLink } from '../../lib/styles';
+
+interface Props {
+  project: CaseStudy;
+  index: number;
+}
+const { project, index } = Astro.props;
+const tabs: [string, string][] = [
+  [work.tabs[0], project.problem ?? work.problemPlaceholder],
+  [work.tabs[1], project.decision ?? work.decisionPlaceholder],
+  [work.tabs[2], project.delivered],
+];
+const flip = index % 2 === 1;
+const id = project.slug;
+---
+
+<article id={id} aria-labelledby={`${id}-title`} class="scroll-mt-32">
+  <div data-name={project.hero.label} class="stage relative grid aspect-[4/5] place-items-center overflow-hidden rounded-[32px] sm:aspect-video lg:aspect-[21/9]" style={`--sx:${flip ? '20%' : '80%'};--sy:108%`}>
+    {project.hero.src ? <img src={project.hero.src} alt={project.hero.alt} loading="lazy" class="absolute inset-0 size-full object-cover" /> : <Placeholder class="relative z-[1] px-6 text-center text-ink">{project.hero.label}</Placeholder>}
+    <div class="flute" aria-hidden="true"></div>
+    <FrameMarks />
+    <div class:list={['glass absolute bottom-4 z-10 max-w-[calc(100%-2rem)] p-5 sm:bottom-8 sm:p-7', flip ? 'right-4 sm:right-8' : 'left-4 sm:left-8']}>
+      <Tag class="text-muted">{project.client}</Tag>
+      <h3 id={`${id}-title`} class="mt-1 font-display text-display-m md:text-display-l">{project.title}</h3>
+    </div>
+    <span class:list={['glass glass-pill absolute right-4 top-4 z-10 px-4 py-3 sm:right-8 sm:top-8', label]}>Label: {project.footageLabel}</span>
+  </div>
+
+  <div class:list={[grid, 'mt-10 items-start gap-y-8']}>
+    <div class:list={['col-span-4 md:col-span-5', flip && 'md:order-2 md:col-start-8']}>
+      <p class="text-body-l">{project.description}</p>
+      {project.product && <p class="mt-3"><Placeholder>{project.product}</Placeholder></p>}
+      {
+        project.recognition && (
+          <div class="mt-5">
+            <p class="text-muted">{project.recognition}</p>
+            <div class="mt-3 flex flex-wrap gap-3">{project.badges?.map((b) => <AssetMark item={b} />)}</div>
+          </div>
+        )
+      }
+      <p class="mt-6 text-body-s text-muted">{work.credit}</p>
+      <a href={project.url} class:list={[textLink, 'mt-1']} aria-label={`View ${project.title} on Behance`}>{work.link}</a>
+    </div>
+    <div data-tabs class:list={['on-dark col-span-4 rounded-[28px] bg-black p-5 sm:p-8 md:col-span-7', flip ? 'md:order-1 md:col-start-1' : 'md:col-start-6']}>
+      <div role="tablist" aria-label={`${project.title} case study`} class="glass glass-pill inline-flex max-w-full flex-wrap p-1">
+        {
+          tabs.map(([name], i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`${id}-tab-${i}`}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              aria-controls={`${id}-panel-${i}`}
+              tabindex={i === 0 ? 0 : -1}
+              class:list={[
+                'min-h-11 cursor-pointer rounded-full px-4 font-label text-label font-medium uppercase tracking-[.08em] transition-colors duration-300 ease-gallop',
+                i === 0 ? 'bg-ink text-ground' : 'text-muted hover:text-ink',
+              ]}
+            >
+              {name}
+            </button>
+          ))
+        }
+      </div>
+      {
+        tabs.map(([, text], i) => (
+          <div role="tabpanel" id={`${id}-panel-${i}`} aria-labelledby={`${id}-tab-${i}`} hidden={i !== 0} class="swap mt-8 min-h-[140px]">
+            {text.startsWith('[') ? <Placeholder class="text-ink">{text}</Placeholder> : <p class="font-display text-display-m">{text}</p>}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  {
+    project.details.length > 0 && (
+      <div class="-mx-[var(--site-margin)] mt-8 flex snap-x gap-4 overflow-x-auto px-[var(--site-margin)] pb-2 md:mx-0 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:px-0">
+        {project.details.map((item, i) => <MacroSlot item={item} index={i} />)}
+      </div>
+    )
+  }
+
+  <div class:list={[grid, 'mt-8 items-end gap-y-6']}>
+    <div class:list={['col-span-4 md:col-span-8', !flip && 'md:col-start-5']}><FilmStage film={project.film} name={`${project.title} launch film`} /></div>
+    <div class:list={['col-span-4 md:col-span-4', flip ? 'md:col-start-9 md:row-start-1' : 'md:col-start-1 md:row-start-1']}>
+      <Tag class="text-muted">{work.footageLabels}</Tag>
+      <p class="mt-2 font-display text-display-m">{project.footageLabel}</p>
+    </div>
+  </div>
+</article>
