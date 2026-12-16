@@ -1,0 +1,59 @@
+---
+// The one booking component. Renders the "Book a call" action and an embed slot for the configured provider
+// (see src/data/booking.ts). Without a URL it shows the designer's disabled button and placeholder.
+// Without JavaScript, the button is a plain link to the scheduling page.
+import Placeholder from '../ui/Placeholder.astro';
+import { booking, bookingCopy, embedUrl } from '../../data/booking';
+import { button } from '../../lib/styles';
+
+const ready = Boolean(booking.provider && booking.url);
+const src = ready ? embedUrl(booking.provider!, booking.url) : '';
+---
+
+<div data-booking-embed>
+  <div class="mt-8 flex flex-wrap items-center gap-4">
+    {
+      ready ? (
+        <a class={button} href={booking.url} data-booking-open aria-expanded="false" aria-controls="booking-embed">
+          {bookingCopy.cta}
+        </a>
+      ) : (
+        <>
+          <button type="button" disabled aria-describedby="booking-url" class={button}>
+            {bookingCopy.cta}
+          </button>
+          <span id="booking-url">
+            <Placeholder class="text-ink">{bookingCopy.urlPlaceholder}</Placeholder>
+          </span>
+        </>
+      )
+    }
+  </div>
+  {
+    ready && (
+      <div id="booking-embed" hidden data-provider={booking.provider} data-src={src} class="mt-6 overflow-hidden rounded-[20px] bg-paper">
+        {/* iframe is injected on first open */}
+      </div>
+    )
+  }
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-booking-embed]').forEach((root) => {
+    const open = root.querySelector<HTMLAnchorElement>('[data-booking-open]');
+    const slot = root.querySelector<HTMLElement>('#booking-embed');
+    if (!open || !slot) return;
+    open.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (!slot.firstElementChild) {
+        const frame = document.createElement('iframe');
+        frame.src = slot.dataset.src!;
+        frame.title = 'Book a call with Gallop Media';
+        frame.className = 'block h-[700px] w-full border-0';
+        slot.append(frame);
+      }
+      slot.hidden = !slot.hidden;
+      open.setAttribute('aria-expanded', String(!slot.hidden));
+    });
+  });
+</script>

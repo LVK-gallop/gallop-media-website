@@ -1,0 +1,28 @@
+---
+// Every question and answer is shown in full (no accordion), as real headings and paragraphs.
+// FAQPage JSON-LD is generated from the same data, as in the designer's code.
+import Reveal from '../ui/Reveal.astro';
+import { faqs, faqTitle } from '../../data/faq';
+import { block, display, grid, shell } from '../../lib/styles';
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(({ question, answer }) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })),
+};
+---
+
+<section id="faq" data-tone="dark" tabindex="-1" aria-labelledby="faq-title" class:list={[shell, grid, block, 'gap-y-10']}>
+  <Reveal as="h2" id="faq-title" class:list={[display, 'col-span-4 md:col-span-4']}>{faqTitle}</Reveal>
+  <div class="col-span-4 md:col-span-8">
+    {
+      faqs.map(({ question, answer }) => (
+        <div class="mb-2 border-b border-rule">
+          <h3 class="flex min-h-16 items-center px-4 py-4 font-medium-ui text-ui font-medium uppercase leading-5 md:px-6">{question}</h3>
+          <p class="max-w-[70ch] px-4 pb-6 text-muted md:px-6">{answer}</p>
+        </div>
+      ))
+    }
+  </div>
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+</section>
