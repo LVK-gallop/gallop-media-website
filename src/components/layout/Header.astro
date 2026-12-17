@@ -2,6 +2,9 @@
 import Wordmark from '../ui/Wordmark.astro';
 import { bookCta, navItems } from '../../data/site';
 import { button, shell } from '../../lib/styles';
+
+// Section links point at the home page when the header is used on another page (e.g. /contact).
+const home = Astro.url.pathname === '/' ? '' : '/';
 ---
 
 <header class="fixed inset-x-0 top-0 z-40" data-header>
@@ -10,15 +13,15 @@ import { button, shell } from '../../lib/styles';
     <Wordmark />
     <nav aria-label="Main navigation" class="glass glass-pill hidden items-center gap-1 p-1.5 lg:flex">
       {navItems.map(([name, href]) => (
-        <a href={href} class="inline-flex min-h-11 items-center rounded-full px-5 text-ui transition-colors duration-150 ease-gallop hover:bg-ink/10">{name}</a>
+        <a href={home + href} class="inline-flex min-h-11 items-center rounded-full px-5 text-ui transition-colors duration-150 ease-gallop hover:bg-ink/10">{name}</a>
       ))}
     </nav>
-    <a href="#booking" class:list={[button, 'hidden lg:inline-flex']}>{bookCta}</a>
+    <a href={`${home}#booking`} class:list={[button, 'hidden lg:inline-flex']}>{bookCta}</a>
     <button type="button" data-menu-trigger class="glass glass-pill min-h-11 min-w-11 cursor-pointer px-5 text-ui lg:hidden" aria-expanded="false" aria-controls="mobile-navigation">Menu</button>
   </div>
   <nav id="mobile-navigation" aria-label="Mobile navigation" hidden class="glass mx-[var(--site-margin)] mt-3 p-2 lg:hidden">
     {[...navItems, [bookCta, '#booking']].map(([name, href]) => (
-      <a href={href} class="flex min-h-12 items-center rounded-2xl px-4 hover:bg-ink/10">{name}</a>
+      <a href={home + href} class="flex min-h-12 items-center rounded-2xl px-4 hover:bg-ink/10">{name}</a>
     ))}
   </nav>
 </header>
@@ -55,8 +58,8 @@ import { button, shell } from '../../lib/styles';
   menu.querySelectorAll<HTMLAnchorElement>('a').forEach((a) =>
     a.addEventListener('click', () => {
       setOpen(false);
-      const href = a.getAttribute('href')!;
-      requestAnimationFrame(() => document.querySelector<HTMLElement>(href)?.focus({ preventScroll: true }));
+      if (a.pathname !== location.pathname) return;
+      requestAnimationFrame(() => document.querySelector<HTMLElement>(a.hash)?.focus({ preventScroll: true }));
     }),
   );
 </script>
