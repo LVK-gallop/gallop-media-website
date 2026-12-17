@@ -22,10 +22,30 @@ export const bookingCopy = {
   embedTitle: 'Book a call with Gallop Media',
 };
 
-/** Builds the iframe URL for the chosen provider's inline embed. */
-export function embedUrl(provider: BookingProvider, url: string): string {
+export interface BookingPrefill {
+  firstname?: string;
+  lastname?: string;
+  email?: string;
+}
+
+/**
+ * Builds the iframe URL for the chosen provider's inline embed. `prefill` (used after a contact form submit)
+ * fills the visitor's name and email so they don't type them twice. Check the prefill once the real
+ * scheduling page is connected: Calendly reads `name`/`email`, HubSpot Meetings `firstName`/`lastName`/`email`.
+ */
+export function embedUrl(provider: BookingProvider, url: string, prefill: BookingPrefill = {}): string {
   const u = new URL(url);
-  if (provider === 'calendly') u.searchParams.set('hide_gdpr_banner', '1');
-  if (provider === 'hubspot') u.searchParams.set('embed', 'true');
+  const set = (key: string, value?: string) => value && u.searchParams.set(key, value);
+  if (provider === 'calendly') {
+    u.searchParams.set('hide_gdpr_banner', '1');
+    set('name', [prefill.firstname, prefill.lastname].filter(Boolean).join(' '));
+    set('email', prefill.email);
+  }
+  if (provider === 'hubspot') {
+    u.searchParams.set('embed', 'true');
+    set('firstName', prefill.firstname);
+    set('lastName', prefill.lastname);
+    set('email', prefill.email);
+  }
   return u.toString();
 }
