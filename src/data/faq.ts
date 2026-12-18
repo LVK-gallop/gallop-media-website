@@ -1,7 +1,8 @@
 // Figma "Section 2" §8 (Questions). Questions are stored in Figma's sentence case; the page sets them in
 // capitals with CSS to match the designer's code. Answers are as in the designer's code.
-// NOTE: the SEO foundation patch also provides src/data/faq.ts; reconcile when it is applied.
-export type Faq = { question: string; answer: string };
+// This one array feeds the visible FAQ, the FAQPage JSON-LD (src/lib/schema.ts) and /llms.txt.
+/** `pending` = not signed off; kept on the page but left out of /llms.txt. */
+export type Faq = { question: string; answer: string; pending?: string };
 
 export const faqTitle = 'FAQ';
 
@@ -38,6 +39,7 @@ export const faqs: Faq[] = [
   },
   {
     question: 'What do you guarantee?',
+    pending: 'Guarantees not signed off by the client.',
     // PENDING APPROVAL. Figma's answer begins "A base number of views in the markets you are entering, starting
     // at 150,000, ..."; the designer's code omits the views claim. Not resolved here.
     answer:

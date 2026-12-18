@@ -1,0 +1,47 @@
+---
+/**
+ * Everything search engines and link previews read in <head>: title, description, canonical, robots,
+ * Open Graph and X card. Rendered by Layout.astro on every page.
+ */
+import { ALLOW_INDEXING, absoluteUrl, meta } from '../../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Path of a 1200x630 share image in /public. */
+  image?: string;
+  /** Force noindex on this page (e.g. a thank-you page). */
+  noindex?: boolean;
+}
+
+const { title = meta.title, description = meta.description, image = meta.ogImage, noindex = false } = Astro.props;
+
+// Canonical always points at the production domain, never at a *.vercel.app preview.
+const canonical = absoluteUrl(Astro.url.pathname);
+const imageUrl = image ? absoluteUrl(image) : '';
+const robots = ALLOW_INDEXING && !noindex ? 'index, follow, max-image-preview:large, max-snippet:-1' : 'noindex, nofollow';
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<meta name="robots" content={robots} />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={meta.name} />
+<meta property="og:locale" content={meta.ogLocale} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+{imageUrl && <meta property="og:image" content={imageUrl} />}
+{imageUrl && <meta property="og:image:width" content="1200" />}
+{imageUrl && <meta property="og:image:height" content="630" />}
+
+<meta name="twitter:card" content={imageUrl ? 'summary_large_image' : 'summary'} />
+{meta.xHandle && <meta name="twitter:site" content={meta.xHandle} />}
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+{imageUrl && <meta name="twitter:image" content={imageUrl} />}
+
+<link rel="sitemap" href="/sitemap-index.xml" />
+<link rel="alternate" type="text/plain" href="/llms.txt" title="LLM summary" />

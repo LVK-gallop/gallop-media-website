@@ -1,0 +1,9 @@
+---
+/** Renders one JSON-LD block. Escapes "<" so content can never close the script tag early. */
+interface Props {
+  data: Record<string, unknown>;
+}
+const json = JSON.stringify(Astro.props.data).replace(/</g, '\\u003c');
+---
+
+<script type="application/ld+json" is:inline set:html={json} />

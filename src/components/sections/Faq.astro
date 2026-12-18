@@ -1,15 +1,10 @@
 ---
 // Every question and answer is shown in full (no accordion), as real headings and paragraphs.
-// FAQPage JSON-LD is generated from the same data, as in the designer's code.
+// FAQPage JSON-LD is generated from the same data in src/lib/schema.ts (rendered once, in the page's @graph).
 import Reveal from '../ui/Reveal.astro';
 import { faqs, faqTitle } from '../../data/faq';
 import { block, display, grid, shell } from '../../lib/styles';
 
-const schema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: faqs.map(({ question, answer }) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })),
-};
 ---
 
 <section id="faq" data-tone="light" tabindex="-1" aria-labelledby="faq-title" class:list={[shell, grid, block, 'gap-y-10']}>
@@ -24,5 +19,4 @@ const schema = {
       ))
     }
   </div>
-  <script type="application/ld+json" is:inline set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
 </section>

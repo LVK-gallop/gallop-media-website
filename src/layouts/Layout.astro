@@ -5,17 +5,22 @@ import '@fontsource/abhaya-libre/400.css';
 import '@fontsource-variable/geist/wght.css';
 import '@fontsource-variable/geist-mono/wght.css';
 import '../styles/global.css';
-import { meta } from '../data/site';
+import SEO from '../components/seo/SEO.astro';
+import JsonLd from '../components/seo/JsonLd.astro';
+import { graph, organizationSchema, websiteSchema } from '../lib/schema';
 
 interface Props {
   title?: string;
   description?: string;
+  /** Share image path (1200x630) in /public. */
+  image?: string;
+  noindex?: boolean;
+  /** Extra JSON-LD nodes for this page (WebPage, Service, FAQPage...). Only for content visible on the page. */
+  schema?: Record<string, unknown>[];
 }
 
-const { title = meta.title, description = meta.description } = Astro.props;
-// Indexing stays off unless explicitly enabled at build time (the copy still has unapproved claims and placeholders).
-// The SEO foundation patch will take this over.
-const allowIndexing = import.meta.env.PUBLIC_ALLOW_INDEXING === 'true';
+// Indexing stays off unless PUBLIC_ALLOW_INDEXING === "true" (see src/data/site.ts and docs/SEO.md).
+const { schema = [], ...seo } = Astro.props;
 ---
 
 <!doctype html>
@@ -23,13 +28,8 @@ const allowIndexing = import.meta.env.PUBLIC_ALLOW_INDEXING === 'true';
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    {!allowIndexing && <meta name="robots" content="noindex, nofollow" />}
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={meta.url} />
+    <SEO {...seo} />
+    <JsonLd data={graph(organizationSchema(), websiteSchema(), ...schema)} />
     <meta name="theme-color" content="#0A0A0A" />
     <link rel="icon" href="/favicon.png" type="image/png" />
     <!-- Lets CSS hide reveal-on-scroll content only when JavaScript is running. -->
