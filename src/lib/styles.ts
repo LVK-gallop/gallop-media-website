@@ -8,6 +8,9 @@ export const button =
   'inline-flex min-h-12 cursor-pointer items-center justify-center rounded-full bg-ink px-7 py-3.5 font-medium-ui text-ui font-medium text-ground transition-transform duration-150 ease-gallop hover:scale-[1.03] active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-80 disabled:hover:scale-100';
 export const textLink =
   'inline-flex min-h-11 items-center underline decoration-muted underline-offset-4 transition-colors duration-150 ease-gallop hover:decoration-current';
+/** Text input, select and textarea on dark glass. Shared by the contact and talent pool forms. */
+export const formControl =
+  'block w-full min-h-12 rounded-2xl border border-rule bg-black/40 px-4 py-3 text-body-m text-ink placeholder:text-muted transition-colors duration-150 ease-gallop hover:border-steel focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 aria-[invalid=true]:border-bright-maroon';
 /** Plus/minus icon drawn with pseudo-elements; add `after:scale-y-0` when open. */
 export const plusIcon =
   'relative block before:absolute before:inset-x-0 before:top-1/2 before:h-px before:bg-current after:absolute after:inset-y-0 after:left-1/2 after:w-px after:bg-current after:transition-transform after:ease-gallop';

@@ -1,0 +1,236 @@
+---
+// Talent pool form. Same markup, styles and validation behaviour as ContactForm.astro. Fields and copy come from
+// src/data/talent.ts; submission goes through submitTalentApplication() in src/lib/talent.ts (Airtable pending).
+import Placeholder from '../ui/Placeholder.astro';
+import { talentCopy as copy, talentFields } from '../../data/talent';
+import { links } from '../../data/site';
+import { talentConnected } from '../../lib/talent';
+import { button, formControl, label, textLink } from '../../lib/styles';
+
+const pending = (text: string) => text.startsWith('[');
+---
+
+<div data-talent-form data-consent-text={copy.consent}>
+  <form novalidate class="relative grid grid-cols-1 gap-x-6 gap-y-6 md:grid-cols-2" aria-describedby="talent-required-note">
+    {!talentConnected && <p class="md:col-span-2"><Placeholder class="text-ink">{copy.notConnected}</Placeholder></p>}
+
+    <div data-error-summary role="alert" tabindex="-1" hidden class="rounded-2xl border border-bright-maroon px-5 py-4 md:col-span-2">
+      <p data-error-summary-text class="font-medium"></p>
+      <ul data-error-list class="mt-2 list-disc pl-5 text-body-s"></ul>
+    </div>
+
+    <p id="talent-required-note" class="text-body-s text-muted md:col-span-2">{copy.requiredNote}</p>
+
+    {
+      talentFields.map((f) => {
+        const id = `talent-${f.name}`;
+        return (
+          <div class:list={['flex flex-col gap-2', f.wide && 'md:col-span-2']} data-field={f.name}>
+            <label for={id} class={label}>
+              {f.label}
+              {f.required && <span aria-hidden="true"> *</span>}
+            </label>
+            <input
+              id={id}
+              name={f.name}
+              type={f.type}
+              required={f.required}
+              aria-required={f.required ? 'true' : undefined}
+              aria-describedby={`${id}-error`}
+              autocomplete={f.autocomplete}
+              inputmode={f.type === 'url' ? 'url' : undefined}
+              placeholder={f.type === 'url' ? 'https://' : undefined}
+              maxlength={f.type === 'url' ? 500 : 200}
+              class={formControl}
+            />
+            <p id={`${id}-error`} data-error class="flex gap-2 text-body-s" hidden>
+              <span aria-hidden="true" class="mt-1.5 size-2 shrink-0 rounded-full bg-bright-maroon" />
+              <span data-error-text />
+            </p>
+          </div>
+        );
+      })
+    }
+
+    {/* Honeypot: hidden from people and assistive tech; bots that fill it get a fake success. */}
+    <div aria-hidden="true" class="absolute -left-[9999px] h-px w-px overflow-hidden">
+      <label for="talent-hp">Leave this field empty</label>
+      <input id="talent-hp" name="hp_company_url" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <div class="flex flex-col gap-2 md:col-span-2" data-field="consent">
+      <div class="flex items-start gap-3">
+        <input
+          id="talent-consent"
+          data-summary-label="Privacy consent"
+          name="consent"
+          type="checkbox"
+          required
+          aria-required="true"
+          aria-describedby="talent-consent-error"
+          class="mt-1 size-5 shrink-0 cursor-pointer accent-bright-maroon aria-[invalid=true]:outline aria-[invalid=true]:outline-2 aria-[invalid=true]:outline-bright-maroon"
+        />
+        <label for="talent-consent" class="text-body-m">
+          {copy.consent} <span aria-hidden="true">*</span>
+        </label>
+      </div>
+      <p class="pl-8 text-body-s text-muted">
+        {
+          links.privacy ? (
+            <a class={textLink} href={links.privacy}>Read the {copy.privacyLabel}</a>
+          ) : (
+            <Placeholder>{copy.privacyPending}</Placeholder>
+          )
+        }
+      </p>
+      <p id="talent-consent-error" data-error class="flex gap-2 pl-8 text-body-s" hidden>
+        <span aria-hidden="true" class="mt-1.5 size-2 shrink-0 rounded-full bg-bright-maroon"></span>
+        <span data-error-text></span>
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-4 md:col-span-2">
+      <button type="submit" class={button} data-submit data-label={copy.submit} data-sending={copy.sending}>{copy.submit}</button>
+      <p data-status role="status" aria-live="polite" class="text-body-s text-muted"></p>
+    </div>
+    <noscript><p class="md:col-span-2">{copy.noScript}</p></noscript>
+  </form>
+
+  <div data-thanks hidden tabindex="-1" aria-labelledby="talent-thanks-title">
+    <h3 id="talent-thanks-title" class="font-display text-display-m">
+      {pending(copy.thanks.title) ? <Placeholder class="text-ink">{copy.thanks.title}</Placeholder> : copy.thanks.title}
+    </h3>
+    <p class="mt-6 max-w-[48ch] text-body-l text-muted">
+      {pending(copy.thanks.body) ? <Placeholder>{copy.thanks.body}</Placeholder> : copy.thanks.body}
+    </p>
+  </div>
+</div>
+
+<script>
+  import { talentCopy as copy } from '../../data/talent';
+  import { submitTalentApplication } from '../../lib/talent';
+
+  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const URL_OK = (v: string) => {
+    try {
+      return /^https?:$/.test(new URL(v).protocol);
+    } catch {
+      return false;
+    }
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-talent-form]').forEach((root) => {
+    const form = root.querySelector('form')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const summary = form.querySelector<HTMLElement>('[data-error-summary]')!;
+    const thanks = root.querySelector<HTMLElement>('[data-thanks]')!;
+    const controls = () => [...form.querySelectorAll<HTMLInputElement>('[data-field] input')];
+
+    const setError = (el: HTMLInputElement, message: string) => {
+      const box = el.closest('[data-field]')!.querySelector<HTMLElement>('[data-error]')!;
+      box.querySelector('[data-error-text]')!.textContent = message;
+      box.hidden = !message;
+      if (message) el.setAttribute('aria-invalid', 'true');
+      else el.removeAttribute('aria-invalid');
+    };
+
+    const validate = (el: HTMLInputElement): string => {
+      if (el.type === 'checkbox') return el.required && !el.checked ? copy.errors.consent : '';
+      const value = el.value.trim();
+      if (el.required && !value) return copy.errors.required;
+      if (el.type === 'email' && value && !EMAIL.test(value)) return copy.errors.email;
+      if (el.type === 'url' && value && !URL_OK(value)) return copy.errors.url;
+      return '';
+    };
+
+    // Validate on blur once touched, and live once a field has shown an error.
+    for (const el of controls()) {
+      el.addEventListener('blur', () => el.value && setError(el, validate(el)));
+      el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => {
+        if (el.getAttribute('aria-invalid') === 'true') setError(el, validate(el));
+      });
+    }
+
+    const showSummary = (message: string, items: { id: string; text: string }[] = []) => {
+      form.querySelector('[data-error-summary-text]')!.textContent = message;
+      form.querySelector('[data-error-list]')!.replaceChildren(
+        ...items.map(({ id, text }) => {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = `#${id}`;
+          a.className = 'underline underline-offset-4';
+          a.textContent = text;
+          a.addEventListener('click', (e) => {
+            e.preventDefault();
+            document.getElementById(id)?.focus();
+          });
+          li.append(a);
+          return li;
+        }),
+      );
+      summary.hidden = false;
+      summary.focus();
+    };
+
+    const busy = (on: boolean) => {
+      submit.disabled = on;
+      submit.textContent = on ? submit.dataset.sending! : submit.dataset.label!;
+      status.textContent = on ? submit.dataset.sending! : '';
+    };
+
+    const showThanks = () => {
+      form.hidden = true;
+      thanks.hidden = false;
+      thanks.focus();
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      summary.hidden = true;
+
+      const invalid = controls()
+        .map((el) => ({ el, message: validate(el) }))
+        .filter(({ el, message }) => (setError(el, message), message));
+      if (invalid.length) {
+        return showSummary(
+          copy.errors.summary,
+          invalid.map(({ el, message }) => ({
+            id: el.id,
+            text: `${el.dataset.summaryLabel ?? form.querySelector(`label[for="${el.id}"]`)?.textContent?.replace('*', '').trim()}: ${message}`,
+          })),
+        );
+      }
+
+      const data = new FormData(form);
+      const get = (k: string) => String(data.get(k) ?? '').trim();
+
+      // Honeypot filled: pretend it worked and send nothing.
+      if (get('hp_company_url')) return showThanks();
+
+      busy(true);
+      const result = await submitTalentApplication({
+        name: get('name'),
+        email: get('email'),
+        country: get('country'),
+        city: get('city'),
+        phone: get('phone'),
+        daily_rate: get('daily_rate'),
+        portfolio: get('portfolio'),
+        consent: root.dataset.consentText!,
+        source_page: location.pathname,
+        submitted_at: new Date().toISOString(),
+      });
+      busy(false);
+
+      if (result.ok) return showThanks();
+      showSummary(
+        result.reason === 'not-configured'
+          ? copy.errors.notConnected
+          : result.reason === 'network'
+            ? copy.errors.network
+            : copy.errors.server,
+      );
+    });
+  });
+</script>

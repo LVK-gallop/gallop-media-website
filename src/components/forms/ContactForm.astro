@@ -8,14 +8,12 @@ import { booking, bookingCopy } from '../../data/booking';
 import { contactCopy as copy, contactFields, contactType, hubspotContactForm } from '../../data/contact';
 import { links } from '../../data/site';
 import { isConfigured } from '../../lib/hubspot';
-import { button, label, textLink } from '../../lib/styles';
+import { button, formControl as control, label, textLink } from '../../lib/styles';
 
 const connected = isConfigured(hubspotContactForm);
 const bookingReady = Boolean(booking.provider && booking.url);
 const pending = (text: string) => text.startsWith('[');
 
-const control =
-  'block w-full min-h-12 rounded-2xl border border-rule bg-black/40 px-4 py-3 text-body-m text-ink placeholder:text-muted transition-colors duration-150 ease-gallop hover:border-steel focus:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 aria-[invalid=true]:border-bright-maroon';
 ---
 
 <div
