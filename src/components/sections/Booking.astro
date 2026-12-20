@@ -1,48 +1,41 @@
 ---
-import Horse from '../horse/Horse.astro';
+// One message, one choice, one button. The horizon rises behind them as the section arrives.
+import LightField from '../ui/LightField.astro';
 import Reveal from '../ui/Reveal.astro';
 import BookingEmbed from './BookingEmbed.astro';
 import { bookingCopy } from '../../data/booking';
-import { grid, shell } from '../../lib/styles';
+
+// Hyphenated words ("30-minute") stay on one line.
+const titleWords = bookingCopy.title.split(' ');
 ---
 
-<section id="booking" data-tone="dark" tabindex="-1" aria-labelledby="booking-title" class:list={[shell, 'pt-12 pb-24 lg:pb-32']}>
-  <div data-horse-run class="horse-run border-b border-rule"><Horse /></div>
-  <div class:list={[grid, 'mt-20 gap-y-12 lg:mt-28']}>
-    <div class="col-span-4 md:col-span-12 lg:col-span-7">
-      <Reveal as="h2" id="booking-title" class="max-w-[16ch] text-pretty font-display text-display-m md:text-display-l min-[1536px]:text-display-xl">{bookingCopy.title}</Reveal>
-      <Reveal delay={100}><p class="mt-8 max-w-[44ch] text-body-l text-muted">{bookingCopy.body}</p></Reveal>
-    </div>
-    <div class="stage on-dark col-span-4 overflow-hidden rounded-[32px] p-4 sm:p-6 md:col-span-12 lg:col-span-5 lg:self-end">
-      <div class="glass p-6 sm:p-8">
-        <fieldset>
-          <legend class="font-display text-display-m">{bookingCopy.pathsLegend}</legend>
-          <div class="mt-5 flex flex-wrap gap-2">
-            {
-              bookingCopy.paths.map((path, i) => (
-                <label class="relative cursor-pointer">
-                  <input type="radio" name="route" value={path} class="peer sr-only" checked={i === 0} />
-                  <span class="glass glass-pill flex min-h-12 items-center px-5 py-3 text-body-m transition-colors duration-300 ease-gallop peer-checked:!bg-ink peer-checked:!text-ground peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-white">
-                    {path}
-                  </span>
-                </label>
-              ))
-            }
-          </div>
-        </fieldset>
-        <BookingEmbed />
-        <div class="mt-8 flex items-center gap-4 border-t border-rule pt-5">
-          <span aria-hidden="true" class="flex gap-1">{[0, 1, 2].map(() => <span class="h-4 w-8 rounded-full border border-ink" />)}</span>
-          <p>{bookingCopy.capacity}</p>
+<section id="booking" tabindex="-1" aria-labelledby="booking-title" class="p-2 md:p-3">
+  <div data-dawn class="dawn relative flex flex-col items-center overflow-hidden rounded-[24px] px-5 pt-16 text-center md:rounded-[32px] lg:pt-24">
+    <div class="dawn-light" aria-hidden="true"><LightField scene="horizon" seed={1} /></div>
+    <div class="relative flex flex-col items-center">
+      <Reveal as="h2" id="booking-title" class="head max-w-[24ch] text-display-l">{titleWords.map((w, i) => <>{i > 0 && ' '}{w.includes('-') ? <span class="whitespace-nowrap">{w}</span> : w}</>)}</Reveal>
+      <p class="mt-6 max-w-[58ch] text-paper/80">{bookingCopy.body}</p>
+      <fieldset class="mt-9">
+        <legend class="sr-only">{bookingCopy.pathsLegend}</legend>
+        <div class="path-switch">
+          {
+            bookingCopy.paths.map((path, i) => (
+              <label class="relative cursor-pointer">
+                <input type="radio" name="route" value={path} class="peer sr-only" checked={i === 0} />
+                <span class="path-option peer-checked:bg-paper peer-checked:text-black peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-paper">{path.replace(/\.$/, '')}</span>
+              </label>
+            ))
+          }
         </div>
-      </div>
+      </fieldset>
+      <BookingEmbed />
     </div>
+    <p class="dawn-foot text-body-s text-paper/80">{bookingCopy.capacity}</p>
   </div>
 </section>
 
 <script>
   import { scrollVar } from '../../scripts/motion';
 
-  // The horse runs left to right as the section scrolls through the viewport.
-  document.querySelectorAll<HTMLElement>('[data-horse-run]').forEach((el) => scrollVar(el));
+  document.querySelectorAll<HTMLElement>('[data-dawn]').forEach((el) => scrollVar(el));
 </script>

@@ -4,6 +4,8 @@
 import type { FilmSlot } from '../../data/types';
 import FrameMarks from './FrameMarks.astro';
 import GlassControl from './GlassControl.astro';
+import LightField from './LightField.astro';
+import type { Scene } from '../../scripts/light';
 
 interface Props {
   film: FilmSlot;
@@ -12,8 +14,10 @@ interface Props {
   class?: string;
   stageClass?: string;
   aspect?: string;
+  scene?: Scene;
+  seed?: number;
 }
-const { film: slot, name, autoplay = false, class: className = '', stageClass = '', aspect = 'aspect-[4/3] sm:aspect-video' } = Astro.props;
+const { film: slot, name, autoplay = false, class: className = '', stageClass = '', aspect = 'aspect-[4/3] sm:aspect-video', scene = 'horizon', seed = 0 } = Astro.props;
 const hasVideo = Boolean(slot.src);
 const labelCls = 'font-label text-label font-medium uppercase tracking-[.08em]';
 ---
@@ -26,10 +30,12 @@ const labelCls = 'font-label text-label font-medium uppercase tracking-[.08em]';
           {slot.captions && <track kind="captions" src={slot.captions} srclang="en" label="English" default />}
         </video>
       ) : (
-        <p class:list={['relative z-[1] max-w-[36ch] break-words px-6 text-center text-paper', labelCls]}>{slot.label}</p>
+        <Fragment>
+          <LightField scene={scene} seed={seed} />
+          <p class:list={['relative z-[1] mx-6 max-w-[36ch] break-words rounded-xl bg-black/70 px-4 py-3 text-center text-paper', labelCls]}>{slot.label}</p>
+        </Fragment>
       )
     }
-    <div class="flute" aria-hidden="true"></div>
     <FrameMarks />
     {
       !hasVideo && (

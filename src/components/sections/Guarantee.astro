@@ -1,28 +1,24 @@
 ---
 import Placeholder from '../ui/Placeholder.astro';
-import Reveal from '../ui/Reveal.astro';
 import { guarantee } from '../../data/evidence';
-import { display, grid, shell } from '../../lib/styles';
+import { grid, shell } from '../../lib/styles';
 ---
 
-<section data-tone="light" aria-labelledby="guarantee-title" class:list={[shell, 'pb-24 lg:pb-40']}>
-  <Reveal class="stage relative overflow-hidden rounded-[32px] p-6 sm:p-10 lg:p-16">
-    <div class="flute" aria-hidden="true"></div>
-    <div class:list={[grid, 'relative z-10 gap-y-10']}>
-      <h2 id="guarantee-title" class:list={[display, 'col-span-4 md:col-span-4']}>{guarantee.title}</h2>
-      <div class="col-span-4 space-y-4 md:col-span-8">
-        <div class="glass glass-dark p-6 md:p-8"><Placeholder class="text-ink">{guarantee.views}</Placeholder></div>
-        <div class="grid gap-4 md:grid-cols-2">
-          {
-            guarantee.lines.map((line) => (
-              <div class="glass glass-dark p-6 md:p-8">
-                <p class="text-body-l">{line}</p>
-                <p class="mt-4 text-body-s text-muted">{guarantee.conditions}</p>
-              </div>
-            ))
-          }
-        </div>
+<section aria-labelledby="guarantee-title" class={shell}>
+  <div class="on-paper rounded-[28px] p-6 lg:p-10">
+    <div class:list={[grid, 'items-end gap-y-8']}>
+      <div class="col-span-4 md:col-span-12 lg:col-span-5">
+        <h2 id="guarantee-title" class="head -ml-[.04em] text-[clamp(2.25rem,4.2vw,4.75rem)] leading-[.85]">{guarantee.title}</h2>
+        <p class="mt-4"><Placeholder>{guarantee.views}</Placeholder></p>
       </div>
+      {
+        guarantee.lines.map((line, i) => (
+          <div class:list={['col-span-4 border-t border-rule pt-4 md:col-span-6', i === 0 ? 'lg:col-span-3' : 'lg:col-span-4']}>
+            <p class="text-balance text-display-m tracking-[-.035em]">{line}</p>
+            <p class="mt-4 text-body-s text-muted">{guarantee.conditions}</p>
+          </div>
+        ))
+      }
     </div>
-  </Reveal>
+  </div>
 </section>

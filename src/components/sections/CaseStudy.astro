@@ -1,12 +1,14 @@
 ---
+// One case study as a full-screen sheet, opened from its poster in Work.astro.
+// Media that has not been supplied is listed as plain text instead of taking up space.
 import AssetMark from '../ui/AssetMark.astro';
 import FilmStage from '../ui/FilmStage.astro';
-import FrameMarks from '../ui/FrameMarks.astro';
+import LightField from '../ui/LightField.astro';
 import Placeholder from '../ui/Placeholder.astro';
+import Sheet from '../ui/Sheet.astro';
 import Tag from '../ui/Tag.astro';
-import MacroSlot from './MacroSlot.astro';
-import { work, type CaseStudy } from '../../data/case-studies';
-import { grid, label, textLink } from '../../lib/styles';
+import { caseScenes, caseStudies, work, type CaseStudy } from '../../data/case-studies';
+import { grid, pad, textLink } from '../../lib/styles';
 
 interface Props {
   project: CaseStudy;
@@ -18,25 +20,32 @@ const tabs: [string, string][] = [
   [work.tabs[1], project.decision ?? work.decisionPlaceholder],
   [work.tabs[2], project.delivered],
 ];
-const flip = index % 2 === 1;
 const id = project.slug;
+const images = project.details.filter((d) => d.src);
+const missing = [project.hero, project.film, ...project.details].filter((d) => !d.src);
 ---
 
-<article id={id} aria-labelledby={`${id}-title`} class="scroll-mt-32">
-  <div data-name={project.hero.label} class="stage relative grid aspect-[4/5] place-items-center overflow-hidden rounded-[32px] sm:aspect-video lg:aspect-[21/9]" style={`--sx:${flip ? '20%' : '80%'};--sy:108%`}>
-    {project.hero.src ? <img src={project.hero.src} alt={project.hero.alt} loading="lazy" class="absolute inset-0 size-full object-cover" /> : <Placeholder class="relative z-[1] px-6 text-center text-ink">{project.hero.label}</Placeholder>}
-    <div class="flute" aria-hidden="true"></div>
-    <FrameMarks />
-    <div class:list={['glass absolute bottom-4 z-10 max-w-[calc(100%-2rem)] p-5 sm:bottom-8 sm:p-7', flip ? 'right-4 sm:right-8' : 'left-4 sm:left-8']}>
-      <Tag class="text-muted">{project.client}</Tag>
-      <h3 id={`${id}-title`} class="mt-1 font-display text-display-m md:text-display-l">{project.title}</h3>
+<Sheet id={id} labelledby={`${id}-title`}>
+  <nav slot="bar" aria-label="Case studies" class="flex min-w-0 gap-1 overflow-x-auto">
+    {
+      caseStudies.map((c, i) => (
+        <a href={`#${c.slug}`} data-sheet-open={i === index ? undefined : c.slug} aria-current={i === index ? 'true' : undefined} class="sheet-tab">
+          {c.title}
+        </a>
+      ))
+    }
+  </nav>
+  <div data-morph class="stage relative flex h-[46svh] min-h-[300px] flex-col justify-between overflow-hidden rounded-[24px] p-5 sm:p-8">
+    <div class="shade-b absolute inset-0">
+      {project.hero.src ? <img src={project.hero.src} alt={project.hero.alt} loading="lazy" class="absolute inset-0 size-full object-cover" /> : <LightField scene={caseScenes[index]} seed={index + 1} />}
     </div>
-    <span class:list={['glass glass-pill absolute right-4 top-4 z-10 px-4 py-3 sm:right-8 sm:top-8', label]}>Label: {project.footageLabel}</span>
+    <p class="relative flex justify-between text-body-l"><span>{project.client}</span><span class="figure">{pad(index + 1)}</span></p>
+    <h3 id={`${id}-title`} class="head relative -ml-[.04em] text-[clamp(3.25rem,14vw,17rem)] leading-[.8]">{project.title}</h3>
   </div>
 
-  <div class:list={[grid, 'mt-10 items-start gap-y-8']}>
-    <div class:list={['col-span-4 md:col-span-5', flip && 'md:order-2 md:col-start-8']}>
-      <p class="text-body-l">{project.description}</p>
+  <div class:list={[grid, 'mt-8 items-start gap-y-8 lg:mt-12']}>
+    <div class="col-span-4 md:col-span-5">
+      <p class="text-balance text-display-m tracking-[-.035em]">{project.description}</p>
       {project.product && <p class="mt-3"><Placeholder>{project.product}</Placeholder></p>}
       {
         project.recognition && (
@@ -49,22 +58,11 @@ const id = project.slug;
       <p class="mt-6 text-body-s text-muted">{work.credit}</p>
       <a href={project.url} class:list={[textLink, 'mt-1']} aria-label={`View ${project.title} on Behance`}>{work.link}</a>
     </div>
-    <div data-tabs class:list={['on-dark col-span-4 rounded-[28px] bg-black p-5 sm:p-8 md:col-span-7', flip ? 'md:order-1 md:col-start-1' : 'md:col-start-6']}>
-      <div role="tablist" aria-label={`${project.title} case study`} class="glass glass-pill inline-flex max-w-full flex-wrap p-1">
+    <div data-tabs class="col-span-4 md:col-span-7">
+      <div role="tablist" aria-label={`${project.title} case study`} class="flex gap-x-6 overflow-x-auto border-b border-rule">
         {
           tabs.map(([name], i) => (
-            <button
-              type="button"
-              role="tab"
-              id={`${id}-tab-${i}`}
-              aria-selected={i === 0 ? 'true' : 'false'}
-              aria-controls={`${id}-panel-${i}`}
-              tabindex={i === 0 ? 0 : -1}
-              class:list={[
-                'min-h-11 cursor-pointer rounded-full px-4 font-label text-label font-medium uppercase tracking-[.08em] transition-colors duration-300 ease-gallop',
-                i === 0 ? 'bg-ink text-ground' : 'text-muted hover:text-ink',
-              ]}
-            >
+            <button type="button" role="tab" id={`${id}-tab-${i}`} aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`${id}-panel-${i}`} tabindex={i === 0 ? 0 : -1} class="line-tab">
               {name}
             </button>
           ))
@@ -72,27 +70,31 @@ const id = project.slug;
       </div>
       {
         tabs.map(([, text], i) => (
-          <div role="tabpanel" id={`${id}-panel-${i}`} aria-labelledby={`${id}-tab-${i}`} hidden={i !== 0} class="swap mt-8 min-h-[140px]">
-            {text.startsWith('[') ? <Placeholder class="text-ink">{text}</Placeholder> : <p class="font-display text-display-m">{text}</p>}
+          <div role="tabpanel" id={`${id}-panel-${i}`} aria-labelledby={`${id}-tab-${i}`} class="swap min-h-[120px] pt-6">
+            {text.startsWith('[') ? <Placeholder>{text}</Placeholder> : <p class="max-w-[36ch] font-display text-[clamp(1.5rem,2.6vw,2.75rem)] leading-[1.06]">{text}</p>}
           </div>
         ))
       }
+      <div class="mt-8 border-t border-rule pt-4">
+        <Tag class="text-muted">{work.footageLabels}</Tag>
+        <p class="mt-1">{project.footageLabel.startsWith('[') ? <Placeholder>{project.footageLabel}</Placeholder> : project.footageLabel}</p>
+      </div>
     </div>
   </div>
 
+  {project.film.src && <FilmStage class="mt-10" film={project.film} name={`${project.title} launch film`} />}
   {
-    project.details.length > 0 && (
-      <div class="-mx-[var(--site-margin)] mt-8 flex snap-x gap-4 overflow-x-auto px-[var(--site-margin)] pb-2 md:mx-0 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:px-0">
-        {project.details.map((item, i) => <MacroSlot item={item} index={i} />)}
+    images.length > 0 && (
+      <div class="mt-4 flex snap-x gap-4 overflow-x-auto">
+        {images.map((item) => <img src={item.src} alt={item.alt} loading="lazy" decoding="async" class="aspect-[4/5] w-[68%] shrink-0 snap-start rounded-[20px] object-cover md:w-[32%]" />)}
       </div>
     )
   }
-
-  <div class:list={[grid, 'mt-8 items-end gap-y-6']}>
-    <div class:list={['col-span-4 md:col-span-8', !flip && 'md:col-start-5']}><FilmStage film={project.film} name={`${project.title} launch film`} /></div>
-    <div class:list={['col-span-4 md:col-span-4', flip ? 'md:col-start-9 md:row-start-1' : 'md:col-start-1 md:row-start-1']}>
-      <Tag class="text-muted">{work.footageLabels}</Tag>
-      <p class="mt-2 font-display text-display-m">{project.footageLabel}</p>
-    </div>
-  </div>
-</article>
+  {
+    missing.length > 0 && (
+      <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-1 border-t border-rule pt-4">
+        {missing.map((m) => <li><Placeholder>{m.label}</Placeholder></li>)}
+      </ul>
+    )
+  }
+</Sheet>

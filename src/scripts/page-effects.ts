@@ -1,19 +1,8 @@
-// Page-wide behaviour from the designer's App.tsx: tone switching, pointer-tracked glass and stage glow,
+// Page-wide behaviour: generated light, pointer-tracked glass and stage glow,
 // one-time reveals and count-ups. Loaded once from Layout.astro.
+import { mountLights } from './light';
+import { mountSheets } from './sheet';
 import { clamp, onVisible, prefersReducedMotion } from './motion';
-
-/** useTone: the section crossing the middle of the viewport sets the page tone (dark or light). */
-function tone() {
-  const root = document.documentElement;
-  const io = new IntersectionObserver(
-    (entries) =>
-      entries.forEach((e) => {
-        if (e.isIntersecting) root.dataset.tone = (e.target as HTMLElement).dataset.tone;
-      }),
-    { rootMargin: '-50% 0px -50% 0px' },
-  );
-  document.querySelectorAll('[data-tone]').forEach((el) => io.observe(el));
-}
 
 /** Glass specular and stage glow follow the pointer; skipped under reduced motion. */
 function pointerGlow() {
@@ -29,7 +18,7 @@ function pointerGlow() {
         glass.style.setProperty('--my', `${e.clientY - r.top}px`);
       }
       const stage = t.closest?.<HTMLElement>('.stage');
-      if (stage && !stage.closest('[data-static-stage]')) {
+      if (stage) {
         const r = stage.getBoundingClientRect();
         stage.style.setProperty('--sx', `${clamp((e.clientX - r.left) / r.width) * 100}%`);
         stage.style.setProperty('--sy', `${clamp((e.clientY - r.top) / r.height) * 100}%`);
@@ -44,7 +33,7 @@ function reveal() {
   const reduced = prefersReducedMotion();
   document.querySelectorAll<HTMLElement>('.rv').forEach((el) => {
     const delay = el.dataset.delay;
-    if (delay) el.style.transitionDelay = `${delay}ms`;
+    if (delay) el.style.animationDelay = `${delay}ms`;
     if (reduced) el.dataset.seen = 'true';
     else onVisible(el, () => (el.dataset.seen = 'true'), 0.12, true);
   });
@@ -76,7 +65,8 @@ function countUp() {
   });
 }
 
-tone();
 pointerGlow();
 reveal();
 countUp();
+mountLights();
+mountSheets();

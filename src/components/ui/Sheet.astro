@@ -1,0 +1,16 @@
+---
+// Full-screen sheet. Open it with data-sheet-open="{id}" on a link or button (see scripts/sheet.ts).
+interface Props {
+  id: string;
+  labelledby: string;
+}
+const { id, labelledby } = Astro.props;
+---
+
+<dialog id={id} data-sheet aria-labelledby={labelledby} class="sheet">
+  <div class="sheet-bar">
+    <slot name="bar" />
+    <button type="button" data-sheet-close class="sheet-close on-paper">Close <span aria-hidden="true">&times;</span></button>
+  </div>
+  <slot />
+</dialog>

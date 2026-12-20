@@ -1,11 +1,10 @@
 // Shared class recipes, kept identical to the constants at the top of the designer's App.tsx.
 export const shell = 'mx-auto w-full max-w-[1920px] px-[var(--site-margin)]';
 export const grid = 'grid grid-cols-4 gap-x-4 md:grid-cols-12 md:gap-x-6';
-export const block = 'py-24 lg:py-32 2xl:py-40';
-export const display = 'font-display text-display-m md:text-display-l';
+export const display = 'head text-display-l';
 export const label = 'font-label text-label font-medium uppercase tracking-[.08em]';
 export const button =
-  'inline-flex min-h-12 cursor-pointer items-center justify-center rounded-full bg-ink px-7 py-3.5 font-medium-ui text-ui font-medium text-ground transition-transform duration-150 ease-gallop hover:scale-[1.03] active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-80 disabled:hover:scale-100';
+  'inline-flex min-h-12 cursor-pointer items-center justify-center rounded-full bg-action px-7 py-3.5 font-medium-ui text-ui font-medium text-on-action transition-transform duration-150 ease-gallop hover:scale-[1.03] active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-80 disabled:hover:scale-100';
 export const textLink =
   'inline-flex min-h-11 items-center underline decoration-muted underline-offset-4 transition-colors duration-150 ease-gallop hover:decoration-current';
 /** Text input, select and textarea on dark glass. Shared by the contact and talent pool forms. */

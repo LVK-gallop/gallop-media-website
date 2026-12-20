@@ -1,23 +1,26 @@
 ---
-// Talent pool: freelancer sign-up, placed directly under the "Book a call" section. Copy is pending approval
+// Talent pool: freelancer sign-up. A single row on the page; the form opens as a sheet. Copy is pending approval
 // (src/data/talent.ts); the form and its submit wiring live in TalentForm.astro.
-import Reveal from '../ui/Reveal.astro';
+import Sheet from '../ui/Sheet.astro';
 import TalentForm from '../forms/TalentForm.astro';
 import { talentCopy as copy } from '../../data/talent';
-import { grid, label, shell } from '../../lib/styles';
+import { button, grid, label, shell } from '../../lib/styles';
 ---
 
-<section id="talent-pool" data-tone="dark" tabindex="-1" aria-labelledby="talent-title" class:list={[shell, 'pb-24 lg:pb-32']}>
-  <div class:list={[grid, 'gap-y-12 border-t border-rule pt-20 lg:pt-28']}>
-    <div class="col-span-4 md:col-span-12 lg:col-span-5">
-      <Reveal as="p" class={label}>{copy.label}</Reveal>
-      <Reveal as="h2" id="talent-title" delay={50} class="mt-6 max-w-[16ch] text-pretty font-display text-display-m md:text-display-l">{copy.title}</Reveal>
-      <Reveal delay={100}><p class="mt-8 max-w-[40ch] text-body-l text-muted">{copy.intro}</p></Reveal>
-    </div>
-    <div class="stage on-dark col-span-4 overflow-hidden rounded-[32px] p-4 sm:p-6 md:col-span-12 lg:col-span-7">
-      <div class="glass p-6 sm:p-10">
-        <TalentForm />
-      </div>
-    </div>
+<section id="talent-pool" tabindex="-1" aria-labelledby="talent-title" class:list={[shell, 'py-12 lg:py-16']}>
+  <div class="flex flex-col gap-5 border-y border-rule py-8 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
+    <h2 id="talent-title" class="head text-[clamp(1.5rem,2.3vw,2.25rem)] leading-none">{copy.title}</h2>
+    <p class="max-w-[44ch] text-muted lg:ml-auto">{copy.intro}</p>
+    <a href="#talent-form" data-sheet-open="talent-form" aria-haspopup="dialog" class:list={[button, 'shrink-0 self-start lg:self-auto']}>{copy.submit}</a>
   </div>
 </section>
+<Sheet id="talent-form" labelledby="talent-form-title">
+  <p slot="bar" class={label}>{copy.label}</p>
+  <div class:list={[grid, 'gap-y-8 pt-6 lg:pt-12']}>
+    <div class="col-span-4 md:col-span-12 lg:col-span-5">
+      <h2 id="talent-form-title" class="head text-display-l">{copy.title}</h2>
+      <p class="mt-6 max-w-[40ch] text-body-l text-muted">{copy.intro}</p>
+    </div>
+    <div class="col-span-4 md:col-span-12 lg:col-span-7"><TalentForm /></div>
+  </div>
+</Sheet>

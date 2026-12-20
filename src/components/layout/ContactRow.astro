@@ -7,17 +7,17 @@ interface Props {
   pending: string;
 }
 const { name, href, pending } = Astro.props;
-const cls = 'flex min-h-16 items-center justify-between gap-4 border-t border-rule py-4';
+const cls = 'flex min-h-14 items-center justify-between gap-4 border-t border-rule py-3';
 ---
 
 {
   href ? (
     <a href={href} class:list={[cls, 'transition-colors duration-300 ease-gallop hover:text-muted']}>
-      <span class="font-display text-display-m md:text-display-l">{name}</span>
+      <span class="text-[clamp(1.5rem,2.4vw,2.75rem)] leading-none tracking-[-.055em]">{name}</span>
     </a>
   ) : (
     <div class={cls}>
-      <span class="font-display text-display-m md:text-display-l">{name}</span>
+      <span class="text-[clamp(1.5rem,2.4vw,2.75rem)] leading-none tracking-[-.055em]">{name}</span>
       <Placeholder>{pending}</Placeholder>
     </div>
   )

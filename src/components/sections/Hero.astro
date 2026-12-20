@@ -1,54 +1,79 @@
 ---
+// The promise, the launch film (only once it exists) and the proof, with client names drifting past on scroll.
+import AssetMark from '../ui/AssetMark.astro';
 import FilmStage from '../ui/FilmStage.astro';
 import Placeholder from '../ui/Placeholder.astro';
 import Reveal from '../ui/Reveal.astro';
-import HeroCopy from './HeroCopy.astro';
-import HeroStats from './HeroStats.astro';
-import { filmQuotes, hero, heroFilm } from '../../data/hero';
+import { awardBadge, filmQuotes, hero, heroFilm, proof, proofClients } from '../../data/hero';
 import { grid, shell } from '../../lib/styles';
+
+// Hyphenated words ("physical-AI") stay on one line.
+const lead = hero.titleLead.split(' ');
 ---
 
-<section data-tone="dark" data-hero aria-labelledby="hero-title" class:list={[shell, 'py-20 lg:py-32']}>
-  <Reveal class="max-w-[1280px]">
-    <h1 id="hero-title" class="text-pretty font-display text-display-m md:text-display-l">
-      {hero.titleLead} <span class="text-muted">{hero.titleMuted}</span>
+<section aria-labelledby="hero-title" class="overflow-x-clip py-16 lg:py-24">
+  <Reveal class={shell}>
+    <h1 id="hero-title" class="head max-w-[30ch] text-display-l">
+      {lead.map((w, i) => <>{i > 0 && ' '}{w.includes('-') ? <span class="whitespace-nowrap">{w}</span> : w}</>)} <span class="text-muted">{hero.titleMuted}</span>
     </h1>
   </Reveal>
-  <FilmStage class="mt-12 lg:mt-16" film={heroFilm} name={hero.filmName} autoplay stageClass="lg:aspect-[16/8]">
-    <span slot="top-left" class="glass glass-pill hidden px-4 py-3 font-label text-label font-medium uppercase tracking-[.08em] md:inline-block">{heroFilm.duration}</span>
-    <HeroCopy />
-    <HeroStats />
-  </FilmStage>
-  <div class:list={[grid, 'mt-8 gap-y-4']}>
-    <div class="col-span-4 md:col-span-8">
+  {
+    heroFilm.src && (
+      <FilmStage class="mx-2 mt-12 md:mx-3" film={heroFilm} name={hero.filmName} autoplay stageClass="lg:aspect-[16/8] lg:rounded-[32px]" />
+    )
+  }
+  <div class="drift mt-12 border-y border-rule py-5 lg:mt-16" data-drift>
+    {
+      [0, 1, 2].map((copy) => (
+        <ul aria-hidden={copy ? 'true' : undefined} class="flex shrink-0">
+          {proofClients.map((c) => (
+            <li class="head flex items-center whitespace-nowrap text-[clamp(1.75rem,3.6vw,3.75rem)] leading-none after:mx-[.3em] after:size-[.16em] after:rounded-full after:bg-bright-maroon">
+              {c.logo ? <AssetMark item={{ src: c.logo, alt: c.name, label: c.name }} /> : c.name}
+            </li>
+          ))}
+        </ul>
+      ))
+    }
+  </div>
+  <div class:list={[shell, grid, 'mt-8 gap-y-6']}>
+    <p class="col-span-4 text-body-m md:col-span-4">{proof.lead}</p>
+    <div class="col-span-4 md:col-span-4">
+      <p class="font-display text-display-m">{proof.award}</p>
+      <div class="mt-2"><AssetMark item={awardBadge} /></div>
+    </div>
+    <p class="col-span-4 text-body-m text-muted md:col-span-4">{proof.nda}</p>
+    <div class="col-span-4 space-y-1 text-body-s text-muted md:col-span-12">
       {
         filmQuotes.length ? (
           filmQuotes.map(({ quote, speaker }) => (
             <figure class="mb-4">
-              <blockquote class="text-body-m">{quote}</blockquote>
-              <figcaption class="mt-2 text-ui text-muted">{speaker}</figcaption>
+              <blockquote class="font-display text-display-m text-ink">{quote}</blockquote>
+              <figcaption class="mt-2 text-ui">{speaker}</figcaption>
             </figure>
           ))
         ) : (
           <Placeholder>{hero.quotesPlaceholder}</Placeholder>
         )
       }
+      {!heroFilm.src && <p><Placeholder>{heroFilm.label} {heroFilm.duration}</Placeholder></p>}
+      <p class="mt-1">{hero.disclaimer}</p>
     </div>
-    <p class="col-span-4 text-body-s text-muted md:col-span-4 md:text-right">{hero.disclaimer}</p>
   </div>
 </section>
 
 <script>
-  import { clamp, prefersReducedMotion } from '../../scripts/motion';
+  import { prefersReducedMotion } from '../../scripts/motion';
 
-  // The glass panels over the film drift gently against the pointer (parallax).
-  if (!prefersReducedMotion()) {
-    document.querySelectorAll<HTMLElement>('[data-hero]').forEach((el) =>
-      el.addEventListener('pointermove', (e) => {
-        const r = el.getBoundingClientRect();
-        el.style.setProperty('--px', String(clamp((e.clientX - r.left) / r.width) * 2 - 1));
-        el.style.setProperty('--py', String(clamp((e.clientY - r.top) / r.height) * 2 - 1));
-      }),
-    );
-  }
+  // The row of names moves with the page: forwards on the way down, backwards on the way up.
+  if (!prefersReducedMotion())
+    document.querySelectorAll<HTMLElement>('[data-drift]').forEach((row) => {
+      let frame = 0;
+      const update = () => {
+        frame = 0;
+        const width = (row.firstElementChild as HTMLElement).offsetWidth;
+        if (width) row.style.setProperty('--x', `${-(((scrollY * 0.7) % width) + width) % width}px`);
+      };
+      addEventListener('scroll', () => (frame ||= requestAnimationFrame(update)), { passive: true });
+      update();
+    });
 </script>

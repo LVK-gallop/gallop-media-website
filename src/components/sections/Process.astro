@@ -1,58 +1,117 @@
 ---
+// What the client holds at each stage. Every phase lays one real thing on the pile: the plan, the film, the launch-day
+// running order, the day-60 report. The stacking is plain CSS (sticky); the script only tilts and fills in the sheets.
+import Accent from '../ui/Accent.astro';
 import More from '../ui/More.astro';
 import Reveal from '../ui/Reveal.astro';
 import Tag from '../ui/Tag.astro';
-import Timeline from './Timeline.astro';
 import { phases, process } from '../../data/process';
-import { block, display, plusIcon, shell } from '../../lib/styles';
+import { display, grid, shell } from '../../lib/styles';
+
+const tones = ['paper', 'film', 'maroon', 'paper'];
 ---
 
-<section id="process" data-tone="light" data-process tabindex="-1" aria-labelledby="process-title" class:list={[shell, block]}>
-  <Reveal as="h2" id="process-title" class:list={[display, 'max-w-[20ch]']}>{process.title}</Reveal>
-  <Reveal class="mt-6 max-w-[56ch] text-body-l text-muted">{process.answer}</Reveal>
+<section id="process" data-process tabindex="-1" aria-labelledby="process-title" class:list={[shell, 'py-16 lg:py-24']}>
+  <div class:list={[grid, 'items-end gap-y-5']}>
+    <Reveal as="h2" id="process-title" class:list={[display, 'col-span-4 max-w-[16ch] md:col-span-12 lg:col-span-6']}><Accent text={process.title} accent="launch work?" /></Reveal>
+    <p class="col-span-4 max-w-[60ch] text-muted md:col-span-12 lg:col-span-5 lg:col-start-8">{process.answer}</p>
+  </div>
 
-  <Timeline />
-
-  <div class="mt-12 border-b border-rule">
+  <ol class="holds">
     {
-      phases.map((p, i) => {
-        const open = i === 0;
-        return (
-          <div class="border-t border-rule">
-            <h3>
-              <button
-                type="button"
-                id={`phase-btn-${i}`}
-                data-phase-btn={i}
-                aria-expanded={open ? 'true' : 'false'}
-                aria-controls={`phase-${i}`}
-                class="grid w-full cursor-pointer grid-cols-[auto_1fr_auto] items-center gap-5 py-6 text-left md:gap-12 md:py-8"
-              >
-                <span data-phase-number class:list={['font-display text-display-xl transition-colors duration-500 ease-gallop', open ? 'text-ink' : 'text-muted']}>{p.number}</span>
-                <span>
-                  <span class="block font-display text-display-m md:text-display-l">{p.name}</span>
-                  <Tag class="mt-1 block text-muted">{p.time}</Tag>
-                </span>
-                <span aria-hidden="true" data-phase-icon class:list={[plusIcon, 'size-5 after:duration-500', open && 'after:scale-y-0']} />
-              </button>
-            </h3>
-            <div id={`phase-${i}`} role="region" aria-labelledby={`phase-btn-${i}`} data-open={String(open)} class="accordion">
-              <div>
-                <div class="grid gap-8 pb-10 md:grid-cols-12 md:gap-6">
-                  <p class="font-display text-display-m md:col-span-5 md:col-start-3">{p.description}</p>
-                  <ul class="space-y-3 text-muted md:col-span-5">
-                    {p.items.map((it) => <li class="border-t border-rule pt-3">{it}</li>)}
-                  </ul>
+      phases.map((p, i) => (
+        <li class="hold">
+          <div class="hold-text" style={`grid-row:${i + 1}`}>
+            <h3 class="hold-name">{p.name}</h3>
+            <Tag class="mt-3 block text-muted">{p.time}</Tag>
+            <p class="mt-4 max-w-[30ch] text-muted">{p.description}</p>
+          </div>
+          <div data-hold class="hold-slot" style={`grid-row:${i + 1} / -1; --i:${i}`}>
+            <div class:list={['hold-sheet', `hold-${tones[i]}`]}>
+              <h4 class="hold-title">{p.sheet}</h4>
+              {i === 1 && (
+                <div data-cuts class="hold-cuts" aria-hidden="true">
+                  <div class="hold-cut"><canvas data-cut-film /></div>
+                  <div class="hold-cut"><canvas data-cut /></div>
+                  <div class="hold-cut"><canvas data-cut /></div>
                 </div>
-              </div>
+              )}
+              {i === 3 && (
+                <div class="hold-chart" aria-hidden="true">
+                  <svg viewBox="0 0 600 150" preserveAspectRatio="none">
+                    <path class="hold-target" d="M0 62H600" />
+                    <path class="hold-curve" d="M0 148C70 146 90 128 130 112S230 76 300 62S480 22 600 8" />
+                  </svg>
+                  <span class="hold-target-name">Views target</span>
+                  {[7, 30, 60].map((d) => <span class="hold-day" style={`left:${(d / 60) * 100}%`}>Day {d}</span>)}
+                </div>
+              )}
+              <ul class="hold-items">
+                {p.items.map((it, n) => <li style={`--n:${n}`}><span>{it}</span>{i === 0 && <svg class="hold-tick" viewBox="0 0 20 20" aria-hidden="true"><path pathLength="1" d="M3 11l5 5L17 4" /></svg>}</li>)}
+              </ul>
             </div>
           </div>
-        );
-      })
+        </li>
+      ))
     }
+  </ol>
+
+  <div class:list={[grid, 'mt-14 items-start gap-y-5 border-t border-rule pt-6']}>
+    <p class="col-span-4 max-w-[60ch] text-muted md:col-span-12 lg:col-span-6">{process.closing} {process.timelineNote}</p>
+    <More class="col-span-4 md:col-span-12 lg:col-span-5 lg:col-start-8" label={process.moreLabel} id="process-team">
+      <p class="max-w-[64ch] text-muted">{process.team}</p>
+    </More>
   </div>
-  <p class="mt-10 max-w-[56ch] text-body-l">{process.closing}</p>
-  <More class="mt-10" label={process.moreLabel} id="process-team">
-    <p class="max-w-[64ch] pt-4 text-muted">{process.team}</p>
-  </More>
 </section>
+
+<script>
+  import { mountArm } from '../../scripts/arm';
+  import { clamp, onVisible, prefersReducedMotion } from '../../scripts/motion';
+
+  const reduced = prefersReducedMotion();
+
+  document.querySelectorAll<HTMLElement>('[data-process]').forEach((section) => {
+    const slots = [...section.querySelectorAll<HTMLElement>('[data-hold]')];
+    let frame = 0, visible = false;
+    const update = () => {
+      frame = 0;
+      const rest = slots.map((s) => parseFloat(getComputedStyle(s).top) || 88);
+      const landed = slots.map((s, i) => clamp((innerHeight - s.getBoundingClientRect().top) / (innerHeight - rest[i])));
+      slots.forEach((s, i) => {
+        s.style.setProperty('--in', landed[i].toFixed(3));
+        s.style.setProperty('--under', landed.slice(i + 1).reduce((a, b) => a + b, 0).toFixed(3));
+        if (landed[i] > 0.55) s.dataset.landed = '';
+      });
+    };
+    const queue = () => {
+      if (visible) frame ||= requestAnimationFrame(update);
+    };
+    if (reduced) slots.forEach((s) => (s.dataset.landed = ''));
+    else {
+      onVisible(section, (v) => ((visible = v), queue()), 0);
+      addEventListener('scroll', queue, { passive: true });
+      addEventListener('resize', queue);
+    }
+
+    // One film, cut to other shapes: the small frames are live crops of the large one.
+    const cuts = section.querySelector<HTMLElement>('[data-cuts]')!;
+    const film = cuts.querySelector<HTMLCanvasElement>('[data-cut-film]')!;
+    const crops = [...cuts.querySelectorAll<HTMLCanvasElement>('[data-cut]')];
+    mountArm(film.parentElement!, film)(2);
+    let on = false;
+    const crop = () => {
+      crops.forEach((c) => {
+        const w = (c.width = Math.round(c.clientWidth * 2)), h = (c.height = Math.round(c.clientHeight * 2));
+        if (!w || !h || !film.width) return;
+        const sw = Math.min(film.width, (film.height * w) / h);
+        c.getContext('2d')!.drawImage(film, (film.width - sw) * 0.5, 0, sw, film.height, 0, 0, w, h);
+      });
+      if (on && !reduced) requestAnimationFrame(crop);
+    };
+    onVisible(cuts, (v) => {
+      const start = v && !on;
+      on = v;
+      if (start) requestAnimationFrame(crop);
+    }, 0);
+  });
+</script>

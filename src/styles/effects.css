@@ -1,14 +1,38 @@
-/* Surfaces, glass, motion and the horse. Ported from the designer's index.css. */
+/* Surfaces, glass and shared motion. */
 @layer components {
+  /* Headline voice: tight grotesque capitals, with one phrase per headline in the serif italic (<em>). */
+  .head { font-family: var(--font-sans); font-weight: 400; text-transform: uppercase; letter-spacing: -.055em; text-wrap: balance; }
+  .head em { font-family: var(--font-display); font-style: italic; text-transform: none; letter-spacing: -.025em; font-size: 1.1em; line-height: .8; }
+  .figure { font-family: var(--font-sans); font-weight: 300; letter-spacing: -.07em; font-variant-numeric: lining-nums; }
+
+  /* A paper card inside the dark page. */
+  .on-paper {
+    --ground: var(--color-paper); --ink: var(--color-black); --muted: var(--color-slate);
+    --rule: color-mix(in srgb, var(--color-slate) 30%, var(--color-paper));
+    --action: var(--color-deep-maroon); --on-action: var(--color-paper);
+    background: var(--ground); color: var(--ink);
+  }
+  /* Generated light (see scripts/light.ts). Fades in over the CSS glow once its first frame is drawn. */
+  .light { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 600ms var(--ease-gallop); }
+  .light[data-lit] { opacity: 1; }
+  /* Shade that keeps type readable where it sits on the light. */
+  .shade-b::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+  .shade-b::after { background: linear-gradient(to top, color-mix(in srgb, var(--color-black) 88%, transparent), transparent 62%); }
+  /* Light that belongs to the top of a tall card and dissolves downwards. */
+  .light-top { -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
+  .lit-mark { background-image: linear-gradient(100deg, var(--color-dark-maroon), var(--color-bright-maroon) 45%, var(--color-ember) 78%, var(--color-paper)); }
   /* Surfaces that are always dark (stages, film) keep light ink whatever the page tone is. */
   .on-dark, .stage {
     --ground: var(--color-black);
     --ink: var(--color-paper);
     --muted: var(--color-steel);
     --rule: color-mix(in srgb, var(--color-steel) 28%, var(--color-black));
-    --horse: var(--color-bright-maroon);
+    --action: var(--color-bright-maroon);
+    --on-action: var(--color-paper);
     color: var(--ink);
   }
+  /* On the maroon glow the action colour flips to paper so it never sinks into the background. */
+  .stage, .stage .glass, .film-controls { --action: var(--color-paper); --on-action: var(--color-black); }
 
   /* Liquid glass: tinted from the ink token, lit edge keyline, pointer-tracked specular, inner depth. */
   .glass {
@@ -35,7 +59,6 @@
   }
   .glass:hover::after { opacity: 1; }
   .glass-pill { border-radius: 999px; }
-  .glass-dark { background: linear-gradient(135deg, color-mix(in srgb, var(--color-black) 62%, transparent), color-mix(in srgb, var(--color-black) 38%, transparent)); }
   /* Glass sitting over a stage or film always gets a dark scrim so text keeps AA contrast on the maroon glow. */
   .stage .glass, .glass.on-dark {
     background: linear-gradient(135deg, color-mix(in srgb, var(--color-black) 66%, transparent), color-mix(in srgb, var(--color-black) 46%, transparent));
@@ -47,13 +70,6 @@
     }
     .film-controls .glass { background: linear-gradient(135deg, color-mix(in srgb, var(--color-black) 66%, transparent), color-mix(in srgb, var(--color-black) 46%, transparent)); }
   }
-  .glow-fill {
-    position: absolute; inset: 0; z-index: -1; opacity: 0; pointer-events: none;
-    background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--color-bright-maroon) 60%, transparent), transparent 70%);
-    transition: opacity 300ms var(--ease-gallop);
-  }
-  .glass:hover .glow-fill, .glow-fill[data-on='true'] { opacity: 1; }
-
   /* Stage: the approved maroon glow on black. Lives behind film, product and diagrams, never behind marks. */
   .stage {
     background:
@@ -61,40 +77,26 @@
       var(--color-black);
     transition: --sx 600ms var(--ease-gallop), --sy 600ms var(--ease-gallop);
   }
-  /* Reeded glass overlay: vertical flutes that blur and bend what sits behind them. */
-  .flute {
-    position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit;
-    background: repeating-linear-gradient(90deg,
-      color-mix(in srgb, var(--color-white) 16%, transparent) 0, transparent 2px, transparent 7px,
-      color-mix(in srgb, var(--color-black) 38%, transparent) 17px, color-mix(in srgb, var(--color-black) 8%, transparent) 22px);
-    background-size: 22px 100%;
-    -webkit-backdrop-filter: blur(2.5px) saturate(135%); backdrop-filter: blur(2.5px) saturate(135%);
-  }
-
   /* Reveal: content is hidden only once JavaScript has marked <html class="js">, so it never disappears without JS. */
-  .rv { transition: opacity 300ms var(--ease-gallop), transform 600ms var(--ease-gallop); }
-  :root.js .rv:not([data-seen='true']) { opacity: 0; transform: translateY(20px); }
+  :root.js .rv:not([data-seen='true']) { opacity: 0; }
+  :root.js .rv[data-seen='true'] { animation: rise 750ms var(--ease-gallop) backwards; }
+  /* Clipped only while it plays: a clipped element never counts as "seen" by the observer. */
+  @keyframes rise { from { transform: translateY(56px); clip-path: inset(-20% -5% 100% -5%); } to { transform: none; clip-path: inset(-20% -5% -20% -5%); } }
 
-  .horse { container-type: inline-size; position: relative; aspect-ratio: 234.6 / 118.83; min-width: 120px; color: var(--horse); }
-  .horse-layer { position: absolute; inset: 0; margin: 0; white-space: pre; overflow: hidden; font-family: var(--font-mono); font-weight: 600; font-size: 1.634cqw; line-height: 1.634cqw; }
-  .horse-t3 { opacity: .16; } .horse-t2 { opacity: .3; } .horse-t1 { opacity: .55; }
-  .horse-run { --hw: 232px; position: relative; height: calc(var(--hw) * .5065); }
-  .horse-run > .horse { position: absolute; top: 0; width: var(--hw); left: calc(var(--p, 0) * (100% - var(--hw))); }
-  @media (min-width: 768px) { .horse-run { --hw: 420px; } }
-
-  .accordion { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 500ms var(--ease-gallop); }
+  .accordion { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 300ms var(--ease-gallop); }
   .accordion[data-open='true'] { grid-template-rows: 1fr; }
-  .accordion > div { overflow: hidden; visibility: hidden; transition: visibility 0s 500ms; }
+  .accordion > div { overflow: hidden; visibility: hidden; transition: visibility 0s 300ms; }
   .accordion[data-open='true'] > div { visibility: visible; transition-delay: 0s; }
+  /* FAQ answers stay readable when JavaScript is unavailable. */
+  :root:not(.js) [data-faq] .accordion { grid-template-rows: 1fr; }
+  :root:not(.js) [data-faq] .accordion > div { visibility: visible; }
 
-  .swap { animation: swap 450ms var(--ease-gallop); }
+  .swap { animation: swap 280ms var(--ease-gallop); }
   @keyframes swap { from { opacity: 0; transform: translateY(10px); } }
-  .smooth { transition: transform 600ms var(--ease-gallop), left 600ms var(--ease-gallop), opacity 300ms var(--ease-gallop); }
-  .ring-progress { animation: ring 7s linear forwards; }
-  @keyframes ring { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-  .cue::after { content: ''; display: block; width: 1px; height: 40px; margin: 8px auto 0; background: linear-gradient(var(--ink), transparent); animation: cue 2s var(--ease-gallop) infinite; transform-origin: top; }
-  @keyframes cue { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+  /* Press feedback for every glass button. */
+  button.glass { transition: background-color 150ms var(--ease-gallop), color 150ms var(--ease-gallop), scale 150ms var(--ease-gallop); }
+  button.glass:active:not(:disabled) { scale: .97; }
   /* Manifesto words: muted until lit by script; fully lit when JavaScript is unavailable. */
-  .lit { color: var(--muted); transition: color 400ms var(--ease-gallop); }
-  :root:not(.js) .lit { color: var(--ink); }
+  .lit { color: color-mix(in srgb, var(--ink) 16%, transparent); transition: color 400ms var(--ease-gallop); }
+  .lit.is-lit, :root:not(.js) .lit { color: var(--ink); }
 }

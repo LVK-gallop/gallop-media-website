@@ -1,28 +1,66 @@
 ---
-import FlutedHorse from '../horse/FlutedHorse.astro';
-import Tag from '../ui/Tag.astro';
-import { opening } from '../../data/opening';
-import { label } from '../../lib/styles';
+// First screen: the headline is printed on a white cloth with the horse running underneath. Scrolling pulls the cloth away,
+// words and all, and leaves the number horse and the promise. Then the manifesto, lit word by word as it is read.
+// The text is ordinary HTML; scripts/cloth.ts prints it onto the fabric. Without JavaScript, WebGL or motion the parts stack.
+import CountUp from '../ui/CountUp.astro';
+import Accent from '../ui/Accent.astro';
+import { poses } from '../horse/poses';
+import { hero, heroStats } from '../../data/hero';
+import { manifesto, opening } from '../../data/opening';
+import { button, shell } from '../../lib/styles';
 ---
 
-<section data-tone="dark" aria-label="Opening" class="px-[var(--site-margin)] pb-10 pt-24 md:pt-28">
-  <div data-static-stage data-opening class="on-dark relative mx-auto h-[calc(100svh-8rem)] max-h-[920px] min-h-[560px] max-w-[1680px] overflow-hidden rounded-[32px] border border-rule bg-black">
-    <FlutedHorse class="absolute inset-0" />
-    <div class="absolute inset-x-6 top-6 flex justify-between sm:inset-x-10 sm:top-8">
-      <Tag class="text-muted" data-frame>FR 0001</Tag>
-      <Tag class="text-muted">{opening.fps}</Tag>
+<section aria-label="Opening">
+  <div data-cloth class="cloth">
+    <div class="cloth-pin">
+      <div data-cloth-face class="cloth-face">
+        <canvas aria-hidden="true" class="absolute inset-0 size-full"></canvas>
+        <p data-cloth-print class="cloth-print"><Accent text={opening.label} accent="physical AI" /></p>
+        <a href="#booking" class:list={[button, 'cloth-cta']}>{hero.cta}</a>
+      </div>
+      <div class="cloth-under">
+        <pre class="cloth-horse" aria-hidden="true">{poses[0].body}</pre>
+        <p class="cloth-line"><Accent text={hero.subhead} accent="yours" /></p>
+        <p class="cloth-note">{hero.ctaNote}</p>
+      </div>
     </div>
-    <p class="absolute bottom-8 left-6 max-w-[15ch] text-pretty font-abhaya text-display-m sm:bottom-12 sm:left-10 md:text-display-l lg:max-w-[18ch]">{opening.label}</p>
-    <span aria-hidden="true" class:list={[label, 'cue absolute bottom-8 right-6 text-center text-muted sm:bottom-12 sm:right-10']}>{opening.scrollCue}</span>
+  </div>
+  <div class:list={[shell, 'py-16 lg:py-24']}>
+    <p data-manifesto class="mx-auto max-w-[980px] text-pretty font-abhaya text-[clamp(1.5rem,3vw,3.25rem)] leading-[1.14] tracking-[-.025em]">
+      {manifesto.split(' ').map((w) => <span class="lit">{w}{' '}</span>)}
+    </p>
+    <dl class="mx-auto mt-12 grid max-w-[980px] grid-cols-3 gap-4 border-t border-rule pt-5 lg:mt-16 lg:gap-10">
+      {
+        heroStats.map(({ caption, ...stat }) => (
+          <div class="flex flex-col-reverse justify-end">
+            <dt class="mt-1 max-w-[18ch] text-body-s text-muted">{caption}</dt>
+            <dd class="figure whitespace-nowrap text-display-m"><CountUp {...stat} /></dd>
+          </div>
+        ))
+      }
+    </dl>
   </div>
 </section>
 
 <script>
-  // Frame counter follows the horse's current pose.
-  document.querySelectorAll<HTMLElement>('[data-opening]').forEach((card) => {
-    const frame = card.querySelector<HTMLElement>('[data-frame]')!;
-    card.addEventListener('horse:pose', (e) => {
-      frame.textContent = `FR ${String((e as CustomEvent<number>).detail + 1).padStart(4, '0')}`;
-    });
+  import { mountCloth } from '../../scripts/cloth';
+  import { clamp, prefersReducedMotion } from '../../scripts/motion';
+
+  document.querySelectorAll<HTMLElement>('[data-cloth]').forEach(mountCloth);
+
+  // The manifesto lights up as it rises through the screen.
+  document.querySelectorAll<HTMLElement>('[data-manifesto]').forEach((text) => {
+    const words = [...text.querySelectorAll<HTMLElement>('.lit')];
+    if (prefersReducedMotion()) return words.forEach((w) => w.classList.add('is-lit'));
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const { top, height } = text.getBoundingClientRect();
+      const read = clamp((innerHeight * 0.85 - top) / (height + innerHeight * 0.2)) * words.length;
+      words.forEach((w, i) => w.classList.toggle('is-lit', i < read));
+    };
+    addEventListener('scroll', () => (frame ||= requestAnimationFrame(update)), { passive: true });
+    addEventListener('resize', update);
+    update();
   });
 </script>

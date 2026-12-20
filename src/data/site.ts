@@ -23,6 +23,7 @@ export const links = {
 // Not in Figma copy; designer-only labels (pending client approval).
 export const navItems: [name: string, href: string][] = [
   ['Launch programme', '#programme'],
+  ['How it works', '#process'],
   ['Case studies', '#work'],
   ['FAQ', '#faq'],
 ];

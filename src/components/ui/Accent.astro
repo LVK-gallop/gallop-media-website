@@ -1,0 +1,11 @@
+---
+// Headline text with one phrase set in the serif italic. The copy itself stays a single string in src/data.
+interface Props {
+  text: string;
+  accent: string;
+}
+const { text, accent } = Astro.props;
+const at = text.indexOf(accent);
+---
+
+{at < 0 ? text : <Fragment>{text.slice(0, at)}<em>{accent}</em>{text.slice(at + accent.length)}</Fragment>}
