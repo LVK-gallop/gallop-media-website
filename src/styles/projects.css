@@ -1,0 +1,50 @@
+/* Previous projects: three posters that open full-screen case studies (from feature/site-redesign). */
+@layer components {
+  /* Headline voice: tight grotesque capitals, with one phrase per headline in the serif italic (<em>). */
+  .head { font-family: var(--font-sans); font-weight: 400; text-transform: uppercase; letter-spacing: -.055em; text-wrap: balance; }
+  .head em { font-family: var(--font-display); font-style: italic; text-transform: none; letter-spacing: -.025em; font-size: 1.1em; line-height: .8; }
+  /* A paper card inside the dark page. */
+  .on-paper { --ground: var(--color-paper); --ink: var(--color-black); --muted: var(--color-slate); --rule: color-mix(in srgb, var(--color-slate) 30%, var(--color-paper)); background: var(--ground); color: var(--ink); }
+  /* Shade that keeps type readable where it sits on the light. */
+  .shade-b::after { content: ''; position: absolute; inset: 0; pointer-events: none; }
+  .shade-b::after { background: linear-gradient(to top, color-mix(in srgb, var(--color-black) 88%, transparent), transparent 62%); }
+
+  /* Projects. Cards in a row everywhere; phones swipe it. */
+  .posters { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--site-margin); scrollbar-width: none; }
+  .poster { position: relative; display: flex; flex: 0 0 78%; height: 440px; flex-direction: column; justify-content: space-between; overflow: hidden; border-radius: 24px; padding: 22px; scroll-snap-align: center; }
+  .poster-title { display: block; font-size: clamp(2rem, 3.2vw, 3.75rem); line-height: .9; white-space: nowrap; }
+  .poster-more { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 500ms var(--ease-gallop); }
+  .poster-more > span { overflow: hidden; }
+  @media (min-width: 1024px) {
+    .poster { flex: 1 1 0; min-width: 0; height: clamp(420px, 56svh, 620px); padding: 28px; transition: flex-grow 700ms var(--ease-gallop); }
+    .poster-more > span > span { width: 34ch; opacity: 0; transition: opacity 300ms var(--ease-gallop); }
+    .poster-more { grid-template-rows: 0fr; }
+    .poster:hover, .poster:focus-visible { flex-grow: 1.7; }
+    .poster:hover .poster-more, .poster:focus-visible .poster-more { grid-template-rows: 1fr; }
+    .poster:hover .poster-more > span > span, .poster:focus-visible .poster-more > span > span { opacity: 1; transition-delay: 150ms; }
+    .posters { overflow: visible; }
+  }
+  .cursor { position: fixed; left: 0; top: 0; z-index: 30; display: grid; width: 84px; height: 84px; margin: -42px 0 0 -42px; place-items: center; border-radius: 50%; font-size: 15px; font-weight: 500; pointer-events: none; scale: 0; transition: scale 250ms var(--ease-gallop); }
+  .cursor[data-on] { scale: 1; }
+
+  /* Sheets. */
+  .sheet { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0 var(--site-margin) 56px; border: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--color-black); color: var(--ink); }
+  .sheet[open] { animation: sheet 450ms var(--ease-gallop); }
+  @keyframes sheet { from { opacity: 0; } }
+  .sheet::backdrop { background: var(--color-black); }
+  :root.sheet-open { overflow: hidden; }
+  :root:not(.js) .sheet { position: static; display: block; height: auto; }
+  :root:not(.js) .sheet-close { display: none; }
+  .sheet-bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-inline: calc(var(--site-margin) * -1); padding: 14px var(--site-margin); background: var(--color-black); }
+  .sheet-close { flex-shrink: 0; min-height: 44px; border-radius: 10px; padding: 0 18px; font-size: 15px; font-weight: 500; cursor: pointer; }
+  .sheet-tab { display: flex; min-height: 44px; align-items: center; padding: 0 clamp(7px, 1vw, 12px); white-space: nowrap; color: var(--muted); transition: color 150ms var(--ease-gallop); }
+  .sheet-tab:first-child { padding-left: 0; }
+  .sheet-tab:hover, .sheet-tab[aria-current] { color: var(--ink); }
+  .line-tab { min-height: 48px; cursor: pointer; white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -1px; font-size: 16px; color: var(--muted); transition: color 150ms var(--ease-gallop), border-color 150ms var(--ease-gallop); }
+  .line-tab:hover { color: var(--ink); }
+  .line-tab[aria-selected='true'] { color: var(--ink); border-color: var(--color-bright-maroon); }
+  ::view-transition-group(sheet-morph) { animation-duration: 550ms; animation-timing-function: var(--ease-gallop); }
+  ::view-transition-old(sheet-morph), ::view-transition-new(sheet-morph) { height: 100%; object-fit: cover; }
+  /* Case studies always open dark, whatever tone the page is on. */
+  .sheet { --ground: var(--color-black); --ink: var(--color-paper); --muted: var(--color-steel); --rule: color-mix(in srgb, var(--color-steel) 28%, var(--color-black)); }
+}

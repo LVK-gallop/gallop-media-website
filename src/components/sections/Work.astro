@@ -1,56 +1,53 @@
 ---
+// Three launches side by side. Each poster opens its full case study as a sheet (CaseStudy.astro).
+import Accent from '../ui/Accent.astro';
+import LightField from '../ui/LightField.astro';
 import Reveal from '../ui/Reveal.astro';
 import CaseStudy from './CaseStudy.astro';
-import { caseStudies, work } from '../../data/case-studies';
-import { display, grid, shell } from '../../lib/styles';
+import { caseScenes, caseStudies, work } from '../../data/case-studies';
+import { display, grid, pad, shell } from '../../lib/styles';
 ---
 
-<section id="work" data-tone="dark" data-work tabindex="-1" aria-labelledby="work-title" class:list={[shell, 'pb-24 lg:pb-40']}>
-  <div class:list={[grid, 'gap-y-6']}>
-    <Reveal as="h2" id="work-title" class:list={[display, 'col-span-4 max-w-[18ch] md:col-span-6']}>{work.title}</Reveal>
-    <Reveal class="col-span-4 text-muted md:col-span-5 md:col-start-8 md:self-end" delay={100}><p>{work.answer}</p></Reveal>
+<section id="work" data-tone="dark" data-work tabindex="-1" aria-labelledby="work-title" class="py-16 lg:py-20">
+  <div class:list={[shell, grid, 'items-end gap-y-5']}>
+    <Reveal as="h2" id="work-title" class:list={[display, 'col-span-4 max-w-[18ch] md:col-span-12 lg:col-span-7']}><Accent text={work.title} accent="worked on?" /></Reveal>
+    <p class="col-span-4 text-body-m text-muted md:col-span-12 lg:col-span-5">{work.answer}</p>
   </div>
-  <nav aria-label="Case studies" class="glass glass-pill sticky top-20 z-10 mx-auto mt-10 flex w-fit max-w-full flex-wrap justify-center gap-1 p-1">
+  <div data-posters class:list={[shell, 'posters mt-10']}>
     {
       caseStudies.map((c, i) => (
-        <a
-          href={`#${c.slug}`}
-          data-case-link={c.slug}
-          aria-current={i === 0 ? 'true' : undefined}
-          class:list={[
-            'flex min-h-11 items-center rounded-full px-4 font-label text-label font-medium uppercase tracking-[.08em] transition-colors duration-300 ease-gallop',
-            i === 0 ? 'bg-ink text-ground' : 'text-muted hover:text-ink',
-          ]}
-        >
-          {c.client}
+        <a href={`#${c.slug}`} data-sheet-open={c.slug} data-morph aria-haspopup="dialog" class="poster stage">
+          <span class="shade-b absolute inset-0">
+            {c.hero.src ? <img src={c.hero.src} alt={c.hero.alt} loading="lazy" class="absolute inset-0 size-full object-cover" /> : <LightField scene={caseScenes[i]} seed={i + 1} />}
+          </span>
+          <span class="relative flex justify-between text-body-m"><span>{c.client}</span><span class="figure">{pad(i + 1)}</span></span>
+          <span class="relative">
+            <span class="poster-title head">{c.title}</span>
+            <span class="poster-more"><span><span class="block max-w-[34ch] pt-3 text-body-m">{c.description}</span></span></span>
+          </span>
         </a>
       ))
     }
-  </nav>
-  <div class="mt-12 space-y-24 lg:space-y-40">
-    {caseStudies.map((project, i) => <CaseStudy project={project} index={i} />)}
   </div>
+  {caseStudies.map((project, i) => <CaseStudy project={project} index={i} />)}
+  <span data-cursor aria-hidden="true" class="cursor on-paper">Open</span>
 </section>
 
 <script>
-  // Sticky case-study nav highlights the case study in the middle of the viewport.
+  import { prefersReducedMotion } from '../../scripts/motion';
+
+  // A label that rides with the mouse over the posters.
   document.querySelectorAll<HTMLElement>('[data-work]').forEach((section) => {
-    const links = [...section.querySelectorAll<HTMLAnchorElement>('[data-case-link]')];
-    const setCurrent = (slug: string) =>
-      links.forEach((a) => {
-        const on = a.dataset.caseLink === slug;
-        if (on) a.setAttribute('aria-current', 'true');
-        else a.removeAttribute('aria-current');
-        a.classList.toggle('bg-ink', on);
-        a.classList.toggle('text-ground', on);
-        a.classList.toggle('text-muted', !on);
-        a.classList.toggle('hover:text-ink', !on);
-      });
-    const io = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && setCurrent(e.target.id)), { rootMargin: '-40% 0px -55% 0px' });
-    links.forEach((a) => {
-      const el = document.getElementById(a.dataset.caseLink!);
-      if (el) io.observe(el);
+    const posters = section.querySelector<HTMLElement>('[data-posters]')!;
+    const cursor = section.querySelector<HTMLElement>('[data-cursor]')!;
+    if (!matchMedia('(hover: hover)').matches || prefersReducedMotion()) return;
+    posters.addEventListener('pointermove', (e) => {
+      cursor.style.translate = `${e.clientX}px ${e.clientY}px`;
+      cursor.toggleAttribute('data-on', Boolean((e.target as Element).closest('.poster')));
     });
+    posters.addEventListener('pointerleave', () => cursor.removeAttribute('data-on'));
+    posters.addEventListener('click', () => cursor.removeAttribute('data-on'));
+    addEventListener('scroll', () => cursor.removeAttribute('data-on'), { passive: true });
   });
 
   // Case-study tabs: click or Left/Right arrows switch the panel (roving tabindex).
@@ -61,17 +58,13 @@ import { display, grid, shell } from '../../lib/styles';
     const select = (n: number, focus = false) => {
       current = n;
       tabs.forEach((t, i) => {
-        const on = i === n;
-        t.setAttribute('aria-selected', String(on));
-        t.tabIndex = on ? 0 : -1;
-        t.classList.toggle('bg-ink', on);
-        t.classList.toggle('text-ground', on);
-        t.classList.toggle('text-muted', !on);
-        t.classList.toggle('hover:text-ink', !on);
+        t.setAttribute('aria-selected', String(i === n));
+        t.tabIndex = i === n ? 0 : -1;
       });
       panels.forEach((p, i) => (p.hidden = i !== n));
       if (focus) tabs[n].focus();
     };
+    select(0); // All panels are in the page; only one shows once this runs.
     tabs.forEach((t, i) => {
       t.addEventListener('click', () => select(i));
       t.addEventListener('keydown', (e) => {

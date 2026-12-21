@@ -2,6 +2,7 @@
 @import './effects.css';
 @import './nav.css';
 @import './panes.css';
+@import './projects.css';
 
 /* The designer's Figma Make export lives in /code for reference only; keep its classes out of the build. */
 @source not '../../code';

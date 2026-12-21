@@ -1,3 +1,4 @@
+import type { Scene } from '../scripts/light';
 import type { FilmSlot, ImageSlot } from './types';
 
 // Figma "Section 2" §7 (Detailed proof). Copy as in the designer's code.
@@ -14,6 +15,9 @@ export const work = {
   link: 'View on Behance',
   footageLabels: 'Footage labels', // designer-only
 };
+
+/** Generated light behind each poster until its image arrives: water, a camera, a glass edge. */
+export const caseScenes: Scene[] = ['dunes', 'form', 'horizon'];
 
 const macroSlots = (project: string): ImageSlot[] =>
   [1, 2, 3].map((n) => ({ label: `[INSERT APPROVED MACRO IMAGE ${n}]`, alt: `${project}, macro detail ${n}` }));

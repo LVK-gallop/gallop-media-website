@@ -2,6 +2,7 @@
 // one-time reveals and count-ups. Loaded once from Layout.astro.
 import { clamp, onVisible, prefersReducedMotion } from './motion';
 import { mountLights } from './light';
+import { mountSheets } from './sheet';
 
 /** useTone: the section crossing the middle of the viewport sets the page tone (dark or light). */
 function tone() {
@@ -82,3 +83,4 @@ pointerGlow();
 reveal();
 countUp();
 mountLights();
+mountSheets();
