@@ -1,6 +1,7 @@
 // Page-wide behaviour from the designer's App.tsx: tone switching, pointer-tracked glass and stage glow,
 // one-time reveals and count-ups. Loaded once from Layout.astro.
 import { clamp, onVisible, prefersReducedMotion } from './motion';
+import { mountLights } from './light';
 
 /** useTone: the section crossing the middle of the viewport sets the page tone (dark or light). */
 function tone() {
@@ -80,3 +81,4 @@ tone();
 pointerGlow();
 reveal();
 countUp();
+mountLights();

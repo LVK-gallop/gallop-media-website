@@ -1,0 +1,15 @@
+---
+// A field of Gallop's light filling its positioned parent. Stands in wherever film or photography is still to come.
+// Drawn by scripts/light.ts; put it inside a .stage so a CSS glow shows when WebGL is unavailable.
+import type { Scene } from '../../scripts/light';
+
+interface Props {
+  scene: Scene;
+  seed?: number;
+  /** Draw one frame only (thumbnails and small cards). */
+  still?: boolean;
+}
+const { scene, seed = 0, still = false } = Astro.props;
+---
+
+<canvas class="light" aria-hidden="true" data-light={scene} data-seed={seed} data-still={still ? '' : undefined}></canvas>

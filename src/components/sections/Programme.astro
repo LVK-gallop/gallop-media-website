@@ -2,9 +2,10 @@
 import CountUp from '../ui/CountUp.astro';
 import More from '../ui/More.astro';
 import Reveal from '../ui/Reveal.astro';
-import Orbit from './Orbit.astro';
-import { programme, programmeStats } from '../../data/programme';
-import { block, display, grid, shell } from '../../lib/styles';
+import LightField from '../ui/LightField.astro';
+import Tag from '../ui/Tag.astro';
+import { capabilities, capabilityHeadings, capabilityNames, programme, programmeStats } from '../../data/programme';
+import { block, display, grid, pad, shell } from '../../lib/styles';
 ---
 
 <section id="programme" data-tone="dark" tabindex="-1" aria-labelledby="programme-title" class:list={[shell, block]}>
@@ -30,6 +31,47 @@ import { block, display, grid, shell } from '../../lib/styles';
       </div>
     </div>
   </More>
-  <Orbit />
+  {/* Seven capabilities as seven panes of fluted glass in front of one light (from feature/site-redesign).
+      Hovering or choosing a pane slides it open; on phones they stack. */}
+  <div data-flutes class="flutes panes stage mt-12" style="--n:7;--grow:6;--gap:0px;--h:clamp(440px,56svh,600px)">
+    <div class="absolute inset-0"><LightField scene="curtain" seed={2} /></div>
+    {
+      capabilities.map(([action, outcome], i) => (
+        <div data-pane data-open={String(i === 0)} class="pane flute">
+          <h3>
+            <button type="button" data-pane-btn id={`capability-${i}`} aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`capability-${i}-text`} class="pane-btn">
+              <span class="figure flute-number">{pad(i + 1)}</span>
+              <span class="flute-name">{capabilityNames[i]}</span>
+            </button>
+          </h3>
+          <div id={`capability-${i}-text`} role="region" aria-labelledby={`capability-${i}`} class="pane-body">
+            <div>
+              <div class="flute-text">
+                <Tag class="text-paper/70">{capabilityHeadings.action}</Tag>
+                <p class="mt-2 max-w-[46ch] text-body-m lg:text-body-l">{action}</p>
+                <Tag class="mt-6 block text-paper/70">{capabilityHeadings.outcome}</Tag>
+                <p class="mt-2 max-w-[26ch] font-display text-[clamp(1.4rem,2vw,2.125rem)] leading-[1.1]">{outcome}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      ))
+    }
+  </div>
   <p class="mt-8 max-w-[64ch] text-body-s text-muted">{programme.costs}</p>
 </section>
+
+<script>
+  import { mountPanes } from '../../scripts/panes';
+
+  document.querySelectorAll<HTMLElement>('[data-flutes]').forEach((root) => {
+    const { panes, select } = mountPanes(root);
+    // With a mouse, resting on a pane opens it; passing over does not.
+    if (!matchMedia('(hover: hover) and (min-width: 1024px)').matches) return;
+    let timer = 0;
+    panes.forEach((pane, i) => {
+      pane.addEventListener('pointerenter', () => (timer = window.setTimeout(() => select(i), 110)));
+      pane.addEventListener('pointerleave', () => clearTimeout(timer));
+    });
+  });
+</script>

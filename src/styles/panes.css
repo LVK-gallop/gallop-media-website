@@ -1,0 +1,47 @@
+/* Seven capability cards that slide open (from feature/site-redesign movement.css and effects.css). */
+@layer components {
+  .figure { font-family: var(--font-sans); font-weight: 300; letter-spacing: -.07em; font-variant-numeric: lining-nums; }
+  /* Generated light (see scripts/light.ts). Fades in over the CSS glow once its first frame is drawn. */
+  .light { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 600ms var(--ease-gallop); }
+  .light[data-lit] { opacity: 1; }
+
+  /* Panes: one open at a time. Stacked rows by default, a sliding row on desktop. */
+  .panes { position: relative; }
+  .pane { position: relative; }
+  .pane-btn { display: flex; width: 100%; cursor: pointer; text-align: left; }
+  .pane-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 400ms var(--ease-gallop); }
+  .pane-body > div { overflow: hidden; visibility: hidden; transition: visibility 0s 400ms; }
+  .pane[data-open='true'] > .pane-body, :root:not(.js) .pane-body { grid-template-rows: 1fr; }
+  .pane[data-open='true'] > .pane-body > div, :root:not(.js) .pane-body > div { visibility: visible; transition-delay: 0s; }
+  @media (min-width: 1024px) {
+    :root.js .panes { container-type: inline-size; display: flex; gap: var(--gap); height: var(--h); }
+    :root.js .pane { flex: 1 1 0; min-width: 0; overflow: hidden; transition: flex-grow 700ms var(--ease-gallop); }
+    :root.js .pane[data-open='true'] { flex-grow: var(--grow); }
+    /* The text keeps its final width, so it never re-wraps while the pane slides. */
+    :root.js .pane-body { position: absolute; left: 0; display: block; width: calc((100cqw - (var(--n) - 1) * var(--gap)) * var(--grow) / (var(--grow) + var(--n) - 1)); opacity: 0; transform: translateX(28px); transition: opacity 150ms var(--ease-gallop), transform 500ms var(--ease-gallop); pointer-events: none; }
+    :root.js .pane[data-open='true'] > .pane-body { opacity: 1; transform: none; pointer-events: auto; transition-duration: 400ms, 700ms; transition-delay: 220ms, 80ms; }
+  }
+
+  /* Seven flutes. */
+  .flutes { overflow: hidden; border-radius: 28px; }
+  .flute { border-bottom: 1px solid rgb(255 255 255 / .16); }
+  .flute::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(255 255 255 / .16), transparent 8%, rgb(0 0 0 / .12) 55%, rgb(0 0 0 / .62)); }
+  .flute::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(to top, rgb(10 10 10 / .94) 55%, rgb(10 10 10 / .35)); opacity: 0; transition: opacity 500ms var(--ease-gallop); }
+  .flute[data-open='true']::after { opacity: 1; }
+  .flute h3, .flute .pane-body { position: relative; z-index: 1; }
+  .flute .pane-btn { align-items: center; gap: 16px; padding: 16px 20px; text-shadow: 0 0 14px rgb(0 0 0 / .75); }
+  .flute-number { font-size: 28px; line-height: 1; }
+  .flute-name { font-size: 20px; letter-spacing: -.03em; }
+  .flute-text { padding: 4px 20px 24px; }
+  @media (min-width: 1024px) {
+    .flute { border: 0; }
+    :root.js .flute h3 { position: absolute; inset: 0; }
+    :root.js .flute .pane-btn { height: 100%; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 24px; }
+    .flute-number { font-size: clamp(30px, 2.7vw, 48px); transform-origin: top left; transition: scale 700ms var(--ease-gallop); }
+    .flute[data-open='true'] .flute-number { scale: 1.7; }
+    :root.js .flute-name { writing-mode: vertical-rl; rotate: 180deg; font-size: clamp(19px, 1.6vw, 26px); line-height: 1.1; transition: opacity 250ms var(--ease-gallop); }
+    .flute[data-open='true'] .flute-name { opacity: 0; }
+    :root.js .flute .pane-body { position: absolute; bottom: 0; }
+    .flute-text { padding: 0 40px 32px 28px; }
+  }
+}
