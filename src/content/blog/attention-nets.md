@@ -8,8 +8,8 @@ heroImageAlt: "Attention Nets: Why Traditional Marketing Funnels No Longer Refle
 canonicalUrl: "https://www.linkedin.com/pulse/attention-nets-why-traditional-marketing-funnels-longer-q3t8e/"
 sourceUrl: "https://www.linkedin.com/pulse/attention-nets-why-traditional-marketing-funnels-longer-q3t8e/"
 sourceName: LinkedIn
-# Imported verbatim; waiting for the client to sign off before it goes live.
-draft: true
+# Imported verbatim; signed off by the client for publication.
+draft: false
 ---
 For years, businesses have approached marketing through the lens of funnels. The logic behind the traditional funnel model was straightforward. A customer discovers a brand, develops interest, evaluates the product or service, and eventually converts into a paying client. Awareness leads to consideration, consideration leads to intent, and intent leads to purchase.
 

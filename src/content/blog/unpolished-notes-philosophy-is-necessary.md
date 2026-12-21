@@ -6,8 +6,8 @@ author: laukik-kole
 canonicalUrl: "https://laukikkole.substack.com/p/unpolished-notes-philosophy-is-necessary"
 sourceUrl: "https://laukikkole.substack.com/p/unpolished-notes-philosophy-is-necessary"
 sourceName: Substack
-# Imported verbatim; waiting for the client to sign off before it goes live.
-draft: true
+# Imported verbatim; signed off by the client for publication.
+draft: false
 ---
 ## 0. The Philosopher-King and Why Does It Matter?
 
