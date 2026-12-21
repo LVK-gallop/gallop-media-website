@@ -40,6 +40,10 @@
   .stage .glass, .glass.on-dark {
     background: linear-gradient(135deg, color-mix(in srgb, var(--color-black) 66%, transparent), color-mix(in srgb, var(--color-black) 46%, transparent));
   }
+  /* A dark tile sitting straight on a light section would show through grey, so it is solid there. */
+  :root[data-tone='light'] .glass.on-dark:not(.stage .glass) {
+    background: linear-gradient(135deg, var(--color-black), var(--color-graphite));
+  }
   @media (min-width: 640px) {
     .film-controls {
       --ground: var(--color-black); --ink: var(--color-paper); --muted: var(--color-steel);

@@ -1,65 +1,118 @@
 ---
+// A floating capsule. At the top of the page it lies open with every link showing; further down it tightens round the
+// name of the section you are in, and opens again on hover, focus or tap. It steps aside while you read down the page and
+// returns as soon as you scroll up. On phones the links drop out of it.
 import Wordmark from '../ui/Wordmark.astro';
 import { bookCta, navItems } from '../../data/site';
-import { button, shell } from '../../lib/styles';
 
 // Section links point at the home page when the header is used on another page (e.g. /contact).
 const home = Astro.url.pathname === '/' ? '' : '/';
+const names = ['Menu', ...navItems.map(([name]) => name), bookCta];
 ---
 
-<header class="fixed inset-x-0 top-0 z-40" data-header>
-  <span aria-hidden="true" data-scroll-progress class="absolute inset-x-0 top-0 h-0.5 origin-left bg-ink" style="transform:scaleX(0)"></span>
-  <div class:list={[shell, 'flex items-center justify-between gap-4 pt-4']}>
-    <Wordmark />
-    <nav aria-label="Main navigation" class="glass glass-pill hidden items-center gap-1 p-1.5 lg:flex">
-      {navItems.map(([name, href]) => (
-        <a href={home + href} class="inline-flex min-h-11 items-center rounded-full px-5 text-ui transition-colors duration-150 ease-gallop hover:bg-ink/10">{name}</a>
-      ))}
-    </nav>
-    <a href={`${home}#booking`} class:list={[button, 'hidden lg:inline-flex']}>{bookCta}</a>
-    <button type="button" data-menu-trigger class="glass glass-pill min-h-11 min-w-11 cursor-pointer px-5 text-ui lg:hidden" aria-expanded="false" aria-controls="mobile-navigation">Menu</button>
-  </div>
-  <nav id="mobile-navigation" aria-label="Mobile navigation" hidden class="glass mx-[var(--site-margin)] mt-3 p-2 lg:hidden">
-    {[...navItems, [bookCta, '#booking']].map(([name, href]) => (
-      <a href={home + href} class="flex min-h-12 items-center rounded-2xl px-4 hover:bg-ink/10">{name}</a>
-    ))}
+<header data-island data-open="true" class="island">
+  <span class="island-edge" aria-hidden="true"></span>
+  <Wordmark class="w-[128px] md:w-[148px]" />
+  <button type="button" data-island-toggle aria-expanded="false" aria-controls="site-links" class="island-toggle">
+    <span class="sr-only">Menu. Current section:</span>
+    <span class="island-ticker"><span data-island-reel>{names.map((n) => <span data-island-name>{n}</span>)}</span></span>
+    <span class="menu-mark" aria-hidden="true"></span>
+  </button>
+  <nav id="site-links" aria-label="Main navigation" class="island-nav">
+    <div data-island-list class="island-list">
+      <span data-island-glow class="island-glow" aria-hidden="true"></span>
+      {navItems.map(([name, href], i) => <a href={home + href} data-island-link style={`--i:${i}`}>{name}</a>)}
+      <a href={home + '#booking'} data-island-link class="island-list-cta" style={`--i:${navItems.length}`}>{bookCta}</a>
+    </div>
   </nav>
+  <a href={home + '#booking'} class="island-cta">{bookCta}</a>
 </header>
 
 <script>
-  import { clamp } from '../../scripts/motion';
+  const island = document.querySelector<HTMLElement>('[data-island]')!;
+  const toggle = island.querySelector<HTMLButtonElement>('[data-island-toggle]')!;
+  const list = island.querySelector<HTMLElement>('[data-island-list]')!;
+  const glow = island.querySelector<HTMLElement>('[data-island-glow]')!;
+  const reel = island.querySelector<HTMLElement>('[data-island-reel]')!;
+  const names = [...island.querySelectorAll<HTMLElement>('[data-island-name]')];
+  const links = [...island.querySelectorAll<HTMLAnchorElement>('[data-island-link]')];
+  const targets = links.map((a) => (a.pathname === location.pathname ? document.querySelector<HTMLElement>(a.hash) : null));
+  const wide = matchMedia('(min-width: 900px)');
 
-  const header = document.querySelector<HTMLElement>('[data-header]')!;
-  const bar = header.querySelector<HTMLElement>('[data-scroll-progress]')!;
-  const trigger = header.querySelector<HTMLButtonElement>('[data-menu-trigger]')!;
-  const menu = header.querySelector<HTMLElement>('#mobile-navigation')!;
+  // It is open at the top of the page, under the pointer, while a link has keyboard focus, or when tapped open.
+  let atTop = true, hovered = false, focused = false, tapped = false, here = -1, frame = 0, leaving = 0, lastY = scrollY;
 
-  // Reading progress bar along the top edge.
+  const light = (a?: HTMLElement) => {
+    glow.style.opacity = a ? '1' : '0';
+    if (!a) return;
+    glow.style.left = `${a.offsetLeft}px`;
+    glow.style.width = `${a.offsetWidth}px`;
+  };
+  const render = () => {
+    const open = wide.matches ? atTop || hovered || focused || tapped : tapped;
+    island.dataset.open = String(open);
+    toggle.setAttribute('aria-expanded', String(open));
+    // On wide screens tabbing to a link opens the capsule, so the button is not a stop of its own.
+    toggle.tabIndex = wide.matches ? -1 : 0;
+    const name = names[here + 1];
+    reel.style.transform = `translateY(${-(here + 1) * 100}%)`;
+    island.style.setProperty('--name', `${name.offsetWidth}px`);
+    island.style.setProperty('--slot', `${open ? list.scrollWidth : name.offsetWidth + 66}px`);
+    links.forEach((a, i) => (i === here ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    light(links[here]);
+  };
+  const step = (away: boolean) => (island.dataset.away = String(away));
   const update = () => {
-    const h = document.documentElement;
-    bar.style.transform = `scaleX(${clamp(h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight))})`;
-  };
-  update();
-  addEventListener('scroll', update, { passive: true });
-
-  // Mobile menu: toggle, Escape closes and returns focus, links move focus to their target.
-  const setOpen = (open: boolean) => {
-    menu.hidden = !open;
-    trigger.setAttribute('aria-expanded', String(open));
-    trigger.textContent = open ? 'Close' : 'Menu';
-  };
-  trigger.addEventListener('click', () => setOpen(menu.hidden === true));
-  header.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !menu.hidden) {
-      setOpen(false);
-      trigger.focus();
+    frame = 0;
+    // Out of the way on the way down, back on the way up. Never while it is being used.
+    const moved = scrollY - lastY;
+    if (Math.abs(moved) > 6) {
+      step(moved > 0 && scrollY > 200 && !hovered && !tapped && !island.contains(document.activeElement));
+      lastY = scrollY;
     }
+    const was = `${atTop}${here}`;
+    atTop = scrollY < 120;
+    here = targets.reduce((found, t, i) => (t && t.getBoundingClientRect().top < innerHeight * 0.4 ? i : found), -1);
+    island.style.setProperty('--page', (scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)).toFixed(4));
+    if (was !== `${atTop}${here}`) render();
+  };
+  addEventListener('scroll', () => (frame ||= requestAnimationFrame(update)), { passive: true });
+  addEventListener('resize', () => (update(), render()));
+
+  island.addEventListener('pointerenter', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    clearTimeout(leaving);
+    hovered = true;
+    render();
   });
-  menu.querySelectorAll<HTMLAnchorElement>('a').forEach((a) =>
+  island.addEventListener('pointerleave', () => {
+    leaving = window.setTimeout(() => ((hovered = false), render()), 220);
+  });
+  island.addEventListener('focusin', (e) => (step(false), (focused = (e.target as HTMLElement).matches('[data-island-link]:focus-visible')), render()));
+  island.addEventListener('focusout', () => ((focused = false), render()));
+  toggle.addEventListener('click', () => ((tapped = !tapped), render()));
+  const close = () => {
+    if (tapped) ((tapped = false), render());
+  };
+  document.addEventListener('pointerdown', (e) => !island.contains(e.target as Node) && close());
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !tapped) return;
+    close();
+    toggle.focus();
+  });
+  links.forEach((a, i) => {
+    a.addEventListener('pointerenter', () => light(a));
+    a.addEventListener('focus', () => light(a));
     a.addEventListener('click', () => {
-      setOpen(false);
-      if (a.pathname !== location.pathname) return;
-      requestAnimationFrame(() => document.querySelector<HTMLElement>(a.hash)?.focus({ preventScroll: true }));
-    }),
-  );
+      close();
+      requestAnimationFrame(() => targets[i]?.focus({ preventScroll: true }));
+    });
+  });
+  list.addEventListener('pointerleave', () => light(links[here]));
+  update();
+  render();
+  document.fonts.ready.then(() => {
+    render();
+    requestAnimationFrame(() => (island.dataset.ready = ''));
+  });
 </script>

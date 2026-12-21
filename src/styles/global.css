@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './effects.css';
+@import './nav.css';
 
 /* The designer's Figma Make export lives in /code for reference only; keep its classes out of the build. */
 @source not '../../code';
@@ -14,10 +15,8 @@
   --color-deep-maroon: #9b1632;
   --color-dark-maroon: #6e0e23;
   --color-white: #ffffff;
-  --color-ground: var(--ground);
-  --color-ink: var(--ink);
-  --color-muted: var(--muted);
-  --color-rule: var(--rule);
+  /* The hot core of the light in the navigation capsule. Only ever part of a glow, never a flat fill or text colour. */
+  --color-ember: #ff5533;
   /* Self-hosted through Fontsource (see Layout.astro). Weights come from the variable fonts. */
   --font-sans: 'Geist Variable', sans-serif;
   --font-medium-ui: 'Geist Variable', sans-serif;
@@ -50,6 +49,14 @@
 }
 
 /* Registered colour tokens so the whole page can glide between dark and light in one continuous flow. */
+/* Inline, so each utility reads the token where it is used: dark cards on a light section keep light ink. */
+@theme inline {
+  --color-ground: var(--ground);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+}
+
 @property --ground { syntax: '<color>'; inherits: true; initial-value: #0a0a0a; }
 @property --ink { syntax: '<color>'; inherits: true; initial-value: #f5f5f2; }
 @property --muted { syntax: '<color>'; inherits: true; initial-value: #9a9a96; }
