@@ -8,7 +8,7 @@ import { grid, label, shell } from '../../lib/styles';
 ---
 
 <section id="talent-pool" data-tone="dark" tabindex="-1" aria-labelledby="talent-title" class:list={[shell, 'pb-24 lg:pb-32']}>
-  <div class:list={[grid, 'gap-y-12 border-t border-rule pt-20 lg:pt-28']}>
+  <div class:list={[grid, 'gap-y-12 pt-20 lg:pt-28']}>
     <div class="col-span-4 md:col-span-12 lg:col-span-5">
       <Reveal as="p" class={label}>{copy.label}</Reveal>
       <Reveal as="h2" id="talent-title" delay={50} class="mt-6 max-w-[16ch] text-pretty font-display text-display-m md:text-display-l">{copy.title}</Reveal>

@@ -48,3 +48,13 @@
   /* Case studies always open dark, whatever tone the page is on. */
   .sheet { --ground: var(--color-black); --ink: var(--color-paper); --muted: var(--color-steel); --rule: color-mix(in srgb, var(--color-steel) 28%, var(--color-black)); }
 }
+
+/* Booking: the sunrise. A horizon of light rises behind the heading as the section arrives (from feature/site-redesign). */
+@layer components {
+  .dawn { min-height: min(88svh, 820px); background: var(--color-black); }
+  .dawn-light { position: absolute; inset: auto 0 0; height: 460px; translate: 0 calc((1 - min(1, var(--p, 1) * 2.1)) * 220px); -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%); }
+  .dawn-foot { position: relative; margin-top: auto; padding: 200px 0 40px; }
+  .path-switch { display: flex; flex-direction: column; gap: 4px; border: 1px solid rgb(245 245 242 / .28); border-radius: 28px; padding: 4px; background: rgb(10 10 10 / .6); }
+  .path-option { display: flex; min-height: 44px; align-items: center; justify-content: center; border-radius: 999px; padding: 0 20px; font-size: 15px; font-weight: 500; transition: background-color 200ms var(--ease-gallop), color 200ms var(--ease-gallop); }
+  @media (min-width: 640px) { .path-switch { flex-direction: row; } }
+}

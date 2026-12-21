@@ -11,7 +11,7 @@ const src = ready ? embedUrl(booking.provider!, booking.url) : '';
 ---
 
 <div data-booking-embed>
-  <div class="mt-8 flex flex-wrap items-center gap-4">
+  <div class="mt-5 flex flex-col items-center gap-4">
     {
       ready ? (
         <a class={button} href={booking.url} data-booking-open aria-expanded="false" aria-controls="booking-embed">
