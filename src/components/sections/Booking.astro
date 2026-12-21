@@ -2,7 +2,7 @@
 // One message, one choice, one button. The horizon rises behind them as the section arrives.
 import LightField from '../ui/LightField.astro';
 import Reveal from '../ui/Reveal.astro';
-import BookingEmbed from './BookingEmbed.astro';
+import CalendlyEmbed from './CalendlyEmbed.astro';
 import { bookingCopy } from '../../data/booking';
 import { shell } from '../../lib/styles';
 
@@ -13,7 +13,7 @@ const titleWords = bookingCopy.title.split(' ');
 <section id="booking" data-tone="light" tabindex="-1" aria-labelledby="booking-title" class:list={[shell, 'py-16 lg:py-24']}>
   <div data-dawn class="dawn on-dark relative flex flex-col items-center overflow-hidden rounded-[24px] px-5 pt-16 text-center md:rounded-[32px] lg:pt-24">
     <div class="dawn-light" aria-hidden="true"><LightField scene="horizon" seed={1} /></div>
-    <div class="relative flex flex-col items-center">
+    <div class="relative flex w-full flex-col items-center">
       <Reveal as="h2" id="booking-title" class="head max-w-[24ch] text-display-l">{titleWords.map((w, i) => <>{i > 0 && ' '}{w.includes('-') ? <span class="whitespace-nowrap">{w}</span> : w}</>)}</Reveal>
       <p class="mt-6 max-w-[58ch] text-paper/80">{bookingCopy.body}</p>
       <fieldset class="mt-9">
@@ -29,7 +29,7 @@ const titleWords = bookingCopy.title.split(' ');
           }
         </div>
       </fieldset>
-      <BookingEmbed />
+      <CalendlyEmbed />
     </div>
     <p class="dawn-foot text-body-s text-paper/80">{bookingCopy.capacity}</p>
   </div>

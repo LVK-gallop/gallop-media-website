@@ -1,11 +1,13 @@
-// Booking. The provider is undecided (Calendly vs HubSpot Meetings): set `provider` and `url` here and nothing else
-// changes. With no provider/url, the designer's disabled button and placeholder show.
-// The third-party iframe loads only after the visitor clicks "Book a call" (no third-party requests on page load).
+// Booking. The scheduling page is Calendly; its URL lives in one place, `links.booking` in src/data/site.ts.
+// The Book a call section embeds it inline (CalendlyEmbed.astro); the contact form's thank-you state embeds it too.
+// Calendly loads only when needed (section near the viewport / after a submit), never on page load.
+import { links } from './site';
+
 export type BookingProvider = 'calendly' | 'hubspot';
 
 export const booking: { provider: BookingProvider | null; url: string } = {
-  provider: null,
-  url: '',
+  provider: links.booking ? 'calendly' : null,
+  url: links.booking,
 };
 
 // Figma "Section 2" §9 (Book a call). Copy as in the designer's code.
@@ -20,6 +22,8 @@ export const bookingCopy = {
   /** PENDING APPROVAL: capacity line. */
   capacity: 'Gallop Media takes 3 launches a month.',
   embedTitle: 'Book a call with Gallop Media',
+  /** Shown when JavaScript is off or Calendly's script can't load. */
+  calendlyFallback: 'Book on Calendly',
 };
 
 export interface BookingPrefill {

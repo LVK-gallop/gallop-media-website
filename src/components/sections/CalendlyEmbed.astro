@@ -1,0 +1,90 @@
+---
+// Calendly inline scheduler for the "Book a call" section. The event URL comes from `links.booking` in
+// src/data/site.ts. Calendly's script loads only once the section nears the viewport, never on page load.
+// Without JavaScript, or if the script fails, the reserved box shows a plain "Book on Calendly" link.
+import { links } from '../../data/site';
+import { bookingCopy } from '../../data/booking';
+
+// Colours from the brand tokens in global.css (Calendly wants hex without "#").
+const theme = { background_color: '0a0a0a', text_color: 'f5f5f2', primary_color: 'c42a48' };
+
+const url = new URL(links.booking);
+url.searchParams.set('hide_gdpr_banner', '1');
+for (const [key, value] of Object.entries(theme)) url.searchParams.set(key, value);
+---
+
+<div class="mt-9 w-[calc(100%+2.5rem)] max-w-[1000px] self-center sm:w-full">
+  <div
+    data-calendly
+    class="calendly-inline-widget relative h-[1000px] min-w-[320px] overflow-hidden rounded-[20px] bg-black md:h-[700px]"
+    data-url={url.href}
+  >
+    <div data-calendly-fallback class="absolute inset-0 grid place-items-center p-6 text-center">
+      <p>
+        <a class="inline-flex min-h-11 items-center text-ui text-paper underline decoration-steel underline-offset-4 hover:decoration-current" href={links.booking} rel="noopener">
+          {bookingCopy.calendlyFallback}
+        </a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SRC = 'https://assets.calendly.com/assets/external/widget.js';
+  const UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+
+  type Calendly = { initInlineWidget(options: { url: string; parentElement: HTMLElement }): void };
+  const calendly = () => (window as unknown as { Calendly?: Calendly }).Calendly;
+
+  let loading: Promise<void> | undefined;
+  const loadScript = () =>
+    (loading ??= new Promise<void>((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = SRC;
+      script.async = true;
+      script.onload = () => resolve();
+      script.onerror = () => reject(new Error('Calendly script failed to load'));
+      document.head.append(script);
+    }));
+
+  document.querySelectorAll<HTMLElement>('[data-calendly]').forEach((box) => {
+    const fallback = box.querySelector<HTMLElement>('[data-calendly-fallback]')!;
+
+    // Carry the visit's campaign tags into the booking, so Calendly reports where it came from.
+    const url = new URL(box.dataset.url!);
+    const page = new URLSearchParams(location.search);
+    for (const key of UTM) {
+      const value = page.get(key);
+      if (value) url.searchParams.set(key, value);
+    }
+    box.dataset.url = url.href;
+
+    const showFallback = () => {
+      box.querySelector('iframe')?.remove();
+      fallback.hidden = false;
+    };
+
+    const start = async () => {
+      fallback.hidden = true;
+      try {
+        await loadScript();
+        // widget.js sets up .calendly-inline-widget boxes it finds when it first runs; any box it missed is set up here.
+        if (!box.querySelector('iframe')) calendly()?.initInlineWidget({ url: url.href, parentElement: box });
+        // Blocked by an extension or a network that strips the iframe: offer the link again.
+        setTimeout(() => !box.querySelector('iframe') && showFallback(), 4000);
+      } catch {
+        showFallback();
+      }
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        start();
+      },
+      { rootMargin: '400px 0px' },
+    );
+    io.observe(box);
+  });
+</script>

@@ -10,7 +10,8 @@ export const meta = {
 
 /** Empty string = not yet supplied; components render the designer's placeholder instead. */
 export const links = {
-  booking: '',
+  /** Calendly event (approved by the client). Used by the Book a call section and the contact thank-you state. */
+  booking: 'https://calendly.com/lvk-gogalloping/book-a-call',
   launchPrep: '',
   privacy: '',
   /** PENDING APPROVAL: LVK Holdings (legal entity not yet confirmed). */
