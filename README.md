@@ -28,7 +28,6 @@ The website is designed to communicate Gallop Media's capabilities, establish it
 | Tailwind CSS | Styling and responsive UI |
 | Git & GitHub | Version control and collaboration |
 | Vercel | Hosting and deployment |
-| HubSpot | CRM and lead management |
 | Calendly | Meeting scheduling |
 
 ## Project Structure

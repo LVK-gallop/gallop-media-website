@@ -1,13 +1,18 @@
 ---
-// Blog listing, newest first. Drafts appear only in `astro dev`.
+// Blog listing at /blog, newest first. Drafts appear only in `astro dev`. While no post is published the page is
+// not built at all (and the menu and footer hide their Blog links), so the live site has no empty blog.
 import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/layout/Header.astro';
 import Footer from '../../components/layout/Footer.astro';
 import Tag from '../../components/ui/Tag.astro';
 import { blogCopy as copy } from '../../data/blog';
 import { links } from '../../data/site';
-import { formatDate, getPosts, readingTime, siteUrl } from '../../lib/blog';
+import { formatDate, getPosts, hasPosts, readingTime, siteUrl } from '../../lib/blog';
 import { grid, label, shell, textLink } from '../../lib/styles';
+
+export async function getStaticPaths() {
+  return (await hasPosts()) ? [{ params: { index: undefined } }] : [];
+}
 
 const posts = await getPosts();
 const url = siteUrl('/blog/');

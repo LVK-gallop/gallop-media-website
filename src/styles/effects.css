@@ -1,4 +1,4 @@
-/* Surfaces, glass, motion and the horse. Ported from the designer's index.css. */
+/* Surfaces, glass and motion. Ported from the designer's index.css. */
 @layer components {
   /* Surfaces that are always dark (stages, film) keep light ink whatever the page tone is. */
   .on-dark, .stage {
@@ -6,7 +6,6 @@
     --ink: var(--color-paper);
     --muted: var(--color-steel);
     --rule: color-mix(in srgb, var(--color-steel) 28%, var(--color-black));
-    --horse: var(--color-bright-maroon);
     color: var(--ink);
   }
 
@@ -35,7 +34,6 @@
   }
   .glass:hover::after { opacity: 1; }
   .glass-pill { border-radius: 999px; }
-  .glass-dark { background: linear-gradient(135deg, color-mix(in srgb, var(--color-black) 62%, transparent), color-mix(in srgb, var(--color-black) 38%, transparent)); }
   /* Glass sitting over a stage or film always gets a dark scrim so text keeps AA contrast on the maroon glow. */
   .stage .glass, .glass.on-dark {
     background: linear-gradient(135deg, color-mix(in srgb, var(--color-black) 66%, transparent), color-mix(in srgb, var(--color-black) 46%, transparent));
@@ -79,13 +77,6 @@
   .rv { transition: opacity 300ms var(--ease-gallop), transform 600ms var(--ease-gallop); }
   :root.js .rv:not([data-seen='true']) { opacity: 0; transform: translateY(20px); }
 
-  .horse { container-type: inline-size; position: relative; aspect-ratio: 234.6 / 118.83; min-width: 120px; color: var(--horse); }
-  .horse-layer { position: absolute; inset: 0; margin: 0; white-space: pre; overflow: hidden; font-family: var(--font-mono); font-weight: 600; font-size: 1.634cqw; line-height: 1.634cqw; }
-  .horse-t3 { opacity: .16; } .horse-t2 { opacity: .3; } .horse-t1 { opacity: .55; }
-  .horse-run { --hw: 232px; position: relative; height: calc(var(--hw) * .5065); }
-  .horse-run > .horse { position: absolute; top: 0; width: var(--hw); left: calc(var(--p, 0) * (100% - var(--hw))); }
-  @media (min-width: 768px) { .horse-run { --hw: 420px; } }
-
   .accordion { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 500ms var(--ease-gallop); }
   .accordion[data-open='true'] { grid-template-rows: 1fr; }
   .accordion > div { overflow: hidden; visibility: hidden; transition: visibility 0s 500ms; }
@@ -94,8 +85,6 @@
   .swap { animation: swap 450ms var(--ease-gallop); }
   @keyframes swap { from { opacity: 0; transform: translateY(10px); } }
   .smooth { transition: transform 600ms var(--ease-gallop), left 600ms var(--ease-gallop), opacity 300ms var(--ease-gallop); }
-  .ring-progress { animation: ring 7s linear forwards; }
-  @keyframes ring { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   .cue::after { content: ''; display: block; width: 1px; height: 40px; margin: 8px auto 0; background: linear-gradient(var(--ink), transparent); animation: cue 2s var(--ease-gallop) infinite; transform-origin: top; }
   @keyframes cue { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
   /* Manifesto words: muted until lit by script; fully lit when JavaScript is unavailable. */

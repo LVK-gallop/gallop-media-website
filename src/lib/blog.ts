@@ -9,6 +9,9 @@ export async function getPosts(): Promise<Post[]> {
   return posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 }
 
+/** True once at least one post is live (any post in `astro dev`). The blog's pages and links depend on it. */
+export const hasPosts = async () => (await getPosts()).length > 0;
+
 /** Whole minutes at roughly 220 words a minute, never less than one. */
 export function readingTime(body = ''): number {
   const words = body.replace(/[#*_>`\\[\]()-]/g, ' ').split(/\s+/).filter(Boolean).length;

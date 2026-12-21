@@ -24,8 +24,6 @@ export const programmeStats: Stat[] = [
 ];
 
 export const capabilityHeadings = { action: 'What Gallop Media does', outcome: 'What it means for you' };
-// Designer-only centre text of the wheel.
-export const orbitCentre = { title: 'One launch', caption: 'against your date' };
 
 /** [What Gallop Media does, What it means for you]. Figma rows have no closing full stops. */
 export const capabilities: [action: string, outcome: string][] = [

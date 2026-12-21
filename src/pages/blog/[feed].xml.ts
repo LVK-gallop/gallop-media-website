@@ -1,9 +1,13 @@
 import rss from '@astrojs/rss';
 import { blogCopy } from '../../data/blog';
 import { meta } from '../../data/site';
-import { getPosts } from '../../lib/blog';
+import { getPosts, hasPosts } from '../../lib/blog';
 
-// Production builds leave drafts out of the feed, as they do the pages.
+// /blog/rss.xml. Production builds leave drafts out of the feed, as they do the pages, and skip the feed while it is empty.
+export async function getStaticPaths() {
+  return (await hasPosts()) ? [{ params: { feed: 'rss' } }] : [];
+}
+
 export async function GET() {
   const posts = await getPosts();
   return rss({

@@ -3,7 +3,11 @@
 // name of the section you are in, and opens again on hover, focus or tap. It stays in view the whole way down the page.
 // On phones the links drop out of it.
 import Wordmark from '../ui/Wordmark.astro';
-import { bookCta, bookingPage, navItems } from '../../data/site';
+import { bookCta, bookingPage, navItems as allItems } from '../../data/site';
+import { hasPosts } from '../../lib/blog';
+
+// The Blog link shows only once a post is published.
+const navItems = (await hasPosts()) ? allItems : allItems.filter(([, href]) => href !== '/blog');
 
 // Section links point at the home page when the header is used on another page (e.g. /contact).
 const home = Astro.url.pathname === '/' ? '' : '/';
