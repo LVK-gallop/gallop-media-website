@@ -37,7 +37,7 @@ import { block, display, grid, pad, shell } from '../../lib/styles';
     <div class="absolute inset-0"><LightField scene="curtain" seed={2} /></div>
     {
       capabilities.map(([action, outcome], i) => (
-        <div data-pane data-open={String(i === 0)} class="pane flute">
+        <div data-pane data-open={String(i === 0)} class="pane cap-card">
           <h3>
             <button type="button" data-pane-btn id={`capability-${i}`} aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`capability-${i}-text`} class="pane-btn">
               <span class="figure flute-number">{pad(i + 1)}</span>

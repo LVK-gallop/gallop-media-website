@@ -24,24 +24,24 @@
 
   /* Seven flutes. */
   .flutes { overflow: hidden; border-radius: 28px; }
-  .flute { border-bottom: 1px solid rgb(255 255 255 / .16); }
-  .flute::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(255 255 255 / .16), transparent 8%, rgb(0 0 0 / .12) 55%, rgb(0 0 0 / .62)); }
-  .flute::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(to top, rgb(10 10 10 / .94) 55%, rgb(10 10 10 / .35)); opacity: 0; transition: opacity 500ms var(--ease-gallop); }
-  .flute[data-open='true']::after { opacity: 1; }
-  .flute h3, .flute .pane-body { position: relative; z-index: 1; }
-  .flute .pane-btn { align-items: center; gap: 16px; padding: 16px 20px; text-shadow: 0 0 14px rgb(0 0 0 / .75); }
+  .cap-card { border-bottom: 1px solid rgb(255 255 255 / .16); }
+  .cap-card::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(255 255 255 / .16), transparent 8%, rgb(0 0 0 / .12) 55%, rgb(0 0 0 / .62)); }
+  .cap-card::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(to top, rgb(10 10 10 / .94) 55%, rgb(10 10 10 / .35)); opacity: 0; transition: opacity 500ms var(--ease-gallop); }
+  .cap-card[data-open='true']::after { opacity: 1; }
+  .cap-card h3, .cap-card .pane-body { position: relative; z-index: 1; }
+  .cap-card .pane-btn { align-items: center; gap: 16px; padding: 16px 20px; text-shadow: 0 0 14px rgb(0 0 0 / .75); }
   .flute-number { font-size: 28px; line-height: 1; }
   .flute-name { font-size: 20px; letter-spacing: -.03em; }
   .flute-text { padding: 4px 20px 24px; }
   @media (min-width: 1024px) {
-    .flute { border: 0; }
-    :root.js .flute h3 { position: absolute; inset: 0; }
-    :root.js .flute .pane-btn { height: 100%; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 24px; }
+    .cap-card { border: 0; }
+    :root.js .cap-card h3 { position: absolute; inset: 0; }
+    :root.js .cap-card .pane-btn { height: 100%; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 24px; }
     .flute-number { font-size: clamp(30px, 2.7vw, 48px); transform-origin: top left; transition: scale 700ms var(--ease-gallop); }
-    .flute[data-open='true'] .flute-number { scale: 1.7; }
+    .cap-card[data-open='true'] .flute-number { scale: 1.7; }
     :root.js .flute-name { writing-mode: vertical-rl; rotate: 180deg; font-size: clamp(19px, 1.6vw, 26px); line-height: 1.1; transition: opacity 250ms var(--ease-gallop); }
-    .flute[data-open='true'] .flute-name { opacity: 0; }
-    :root.js .flute .pane-body { position: absolute; bottom: 0; }
+    .cap-card[data-open='true'] .flute-name { opacity: 0; }
+    :root.js .cap-card .pane-body { position: absolute; bottom: 0; }
     .flute-text { padding: 0 40px 32px 28px; }
   }
 }
