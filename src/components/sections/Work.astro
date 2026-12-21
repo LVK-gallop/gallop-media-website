@@ -5,7 +5,7 @@ import { caseStudies, work } from '../../data/case-studies';
 import { display, grid, shell } from '../../lib/styles';
 ---
 
-<section id="work" data-tone="light" data-work tabindex="-1" aria-labelledby="work-title" class:list={[shell, 'pb-24 lg:pb-40']}>
+<section id="work" data-tone="dark" data-work tabindex="-1" aria-labelledby="work-title" class:list={[shell, 'pb-24 lg:pb-40']}>
   <div class:list={[grid, 'gap-y-6']}>
     <Reveal as="h2" id="work-title" class:list={[display, 'col-span-4 max-w-[18ch] md:col-span-6']}>{work.title}</Reveal>
     <Reveal class="col-span-4 text-muted md:col-span-5 md:col-start-8 md:self-end" delay={100}><p>{work.answer}</p></Reveal>

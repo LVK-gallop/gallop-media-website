@@ -6,7 +6,7 @@ import { shell } from '../../lib/styles';
 const words = manifesto.split(' ');
 ---
 
-<section data-tone="dark" aria-label="Manifesto" class:list={[shell, 'py-28 lg:py-44']}>
+<section data-tone="light" aria-label="Manifesto" class:list={[shell, 'py-28 lg:py-44']}>
   <p data-manifesto class="max-w-[1180px] text-pretty font-abhaya text-display-m md:text-display-l">
     {words.map((w) => <span class="lit">{w}{' '}</span>)}
   </p>
