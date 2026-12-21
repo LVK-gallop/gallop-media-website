@@ -1,7 +1,7 @@
 ---
 // A floating capsule. At the top of the page it lies open with every link showing; further down it tightens round the
-// name of the section you are in, and opens again on hover, focus or tap. It steps aside while you read down the page and
-// returns as soon as you scroll up. On phones the links drop out of it.
+// name of the section you are in, and opens again on hover, focus or tap. It stays in view the whole way down the page.
+// On phones the links drop out of it.
 import Wordmark from '../ui/Wordmark.astro';
 import { bookCta, navItems } from '../../data/site';
 
@@ -40,7 +40,7 @@ const names = ['Menu', ...navItems.map(([name]) => name), bookCta];
   const wide = matchMedia('(min-width: 900px)');
 
   // It is open at the top of the page, under the pointer, while a link has keyboard focus, or when tapped open.
-  let atTop = true, hovered = false, focused = false, tapped = false, here = -1, frame = 0, leaving = 0, lastY = scrollY;
+  let atTop = true, hovered = false, focused = false, tapped = false, here = -1, frame = 0, leaving = 0;
 
   const light = (a?: HTMLElement) => {
     glow.style.opacity = a ? '1' : '0';
@@ -61,15 +61,8 @@ const names = ['Menu', ...navItems.map(([name]) => name), bookCta];
     links.forEach((a, i) => (i === here ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
     light(links[here]);
   };
-  const step = (away: boolean) => (island.dataset.away = String(away));
   const update = () => {
     frame = 0;
-    // Out of the way on the way down, back on the way up. Never while it is being used.
-    const moved = scrollY - lastY;
-    if (Math.abs(moved) > 6) {
-      step(moved > 0 && scrollY > 200 && !hovered && !tapped && !island.contains(document.activeElement));
-      lastY = scrollY;
-    }
     const was = `${atTop}${here}`;
     atTop = scrollY < 120;
     here = targets.reduce((found, t, i) => (t && t.getBoundingClientRect().top < innerHeight * 0.4 ? i : found), -1);
@@ -88,7 +81,7 @@ const names = ['Menu', ...navItems.map(([name]) => name), bookCta];
   island.addEventListener('pointerleave', () => {
     leaving = window.setTimeout(() => ((hovered = false), render()), 220);
   });
-  island.addEventListener('focusin', (e) => (step(false), (focused = (e.target as HTMLElement).matches('[data-island-link]:focus-visible')), render()));
+  island.addEventListener('focusin', (e) => ((focused = (e.target as HTMLElement).matches('[data-island-link]:focus-visible')), render()));
   island.addEventListener('focusout', () => ((focused = false), render()));
   toggle.addEventListener('click', () => ((tapped = !tapped), render()));
   const close = () => {
