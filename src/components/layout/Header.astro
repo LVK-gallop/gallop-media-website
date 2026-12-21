@@ -7,6 +7,8 @@ import { bookCta, bookingPage, navItems } from '../../data/site';
 
 // Section links point at the home page when the header is used on another page (e.g. /contact).
 const home = Astro.url.pathname === '/' ? '' : '/';
+// Page links (e.g. /blog) are used as they are.
+const to = (href: string) => (href.startsWith('/') ? href : home + href);
 const names = ['Menu', ...navItems.map(([name]) => name), bookCta];
 ---
 
@@ -21,7 +23,7 @@ const names = ['Menu', ...navItems.map(([name]) => name), bookCta];
   <nav id="site-links" aria-label="Main navigation" class="island-nav">
     <div data-island-list class="island-list">
       <span data-island-glow class="island-glow" aria-hidden="true"></span>
-      {navItems.map(([name, href], i) => <a href={home + href} data-island-link style={`--i:${i}`}>{name}</a>)}
+      {navItems.map(([name, href], i) => <a href={to(href)} data-island-link style={`--i:${i}`}>{name}</a>)}
       <a href={bookingPage} data-island-link class="island-list-cta" style={`--i:${navItems.length}`}>{bookCta}</a>
     </div>
   </nav>

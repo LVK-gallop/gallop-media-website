@@ -10,26 +10,51 @@ import { meta } from '../data/site';
 interface Props {
   title?: string;
   description?: string;
+  /** Absolute canonical URL. Left out = no canonical tag (the existing pages' behaviour). */
+  canonical?: string;
+  /** Absolute URL of this page for og:url. Defaults to the site URL. */
+  url?: string;
+  ogType?: 'website' | 'article';
+  /** Absolute URL of the share image. */
+  image?: string;
+  /** Structured data, written as one application/ld+json script. */
+  jsonLd?: Record<string, unknown>;
+  /** The page tone before the first section reports in. */
+  tone?: 'light' | 'dark';
 }
 
-const { title = meta.title, description = meta.description } = Astro.props;
+const {
+  title = meta.title,
+  description = meta.description,
+  canonical,
+  url = meta.url,
+  ogType = 'website',
+  image,
+  jsonLd,
+  tone = 'light',
+} = Astro.props;
 // Indexing stays off unless explicitly enabled at build time (the copy still has unapproved claims and placeholders).
 // The SEO foundation patch will take this over.
 const allowIndexing = import.meta.env.PUBLIC_ALLOW_INDEXING === 'true';
 ---
 
 <!doctype html>
-<html lang="en" data-tone="light">
+<html lang="en" data-tone={tone}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
     {!allowIndexing && <meta name="robots" content="noindex, nofollow" />}
+    {canonical && <link rel="canonical" href={canonical} />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content={meta.url} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={url} />
+    {image && <meta property="og:image" content={image} />}
+    {image && <meta name="twitter:card" content="summary_large_image" />}
+    <slot name="head" />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
     <meta name="theme-color" content="#0A0A0A" />
     <link rel="icon" href="/favicon.png" type="image/png" />
     <!-- Lets CSS hide reveal-on-scroll content only when JavaScript is running. -->
