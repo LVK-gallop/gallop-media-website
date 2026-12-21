@@ -31,6 +31,7 @@ import { grid, shell, textLink } from '../../lib/styles';
   <div class="mt-16 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 text-body-s text-muted">
     <p>{footer.credit}</p>
     <div class="flex flex-wrap items-center gap-x-6 gap-y-1">
+      <a class={textLink} href="/blog">Blog</a>
       {links.privacy ? <a class={textLink} href={links.privacy}>Privacy policy</a> : <span>Privacy policy <Placeholder>[PRIVACY POLICY URL — INSERT]</Placeholder></span>}
       {links.holdings ? <a class={textLink} href={links.holdings}>LVK Holdings</a> : <span>LVK Holdings <Placeholder>[LVK HOLDINGS URL — INSERT]</Placeholder></span>}
       <nav aria-label="Ask AI" class="flex flex-wrap items-center gap-x-2">

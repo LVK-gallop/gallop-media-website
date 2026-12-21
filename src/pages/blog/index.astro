@@ -1,0 +1,79 @@
+---
+// Blog listing, newest first. Drafts appear only in `astro dev`.
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/layout/Header.astro';
+import Footer from '../../components/layout/Footer.astro';
+import Tag from '../../components/ui/Tag.astro';
+import { blogCopy as copy } from '../../data/blog';
+import { links } from '../../data/site';
+import { formatDate, getPosts, readingTime, siteUrl } from '../../lib/blog';
+import { grid, label, shell, textLink } from '../../lib/styles';
+
+const posts = await getPosts();
+const url = siteUrl('/blog/');
+---
+
+<Layout title={copy.pageTitle} description={copy.pageDescription} canonical={url} url={url} tone="dark">
+  <link slot="head" rel="alternate" type="application/rss+xml" title={copy.pageTitle} href="/blog/rss.xml" />
+  <div id="top" class="min-h-dvh overflow-x-clip">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-6 focus:top-4 focus:z-50 focus:bg-paper focus:px-4 focus:py-3 focus:text-black">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <section data-tone="dark" aria-labelledby="blog-title" class:list={[shell, grid, 'gap-y-12 pt-32 pb-24 lg:pt-40 lg:pb-32']}>
+        <header class="col-span-4 md:col-span-12 lg:col-span-4">
+          <Tag class="text-muted">{copy.label}</Tag>
+          <h1 id="blog-title" class="mt-6 font-display text-display-l min-[1536px]:text-display-xl">{copy.title}</h1>
+          <p class="mt-8 max-w-[36ch] text-body-l text-muted">{copy.intro}</p>
+          <a class:list={[textLink, 'mt-6']} href={links.substack} rel="me noopener">{copy.moreOnSubstack} <span aria-hidden="true">&nbsp;↗</span></a>
+        </header>
+
+        <div class="col-span-4 md:col-span-12 lg:col-span-8">
+          {
+            posts.length === 0 ? (
+              <p class="border-t border-rule pt-8 text-body-l text-muted">{copy.empty}</p>
+            ) : (
+              <ol class="border-t border-rule" role="list">
+                {posts.map((post) => (
+                  <li class="border-b border-rule">
+                    <article class="group relative py-8 md:py-10">
+                      <div class:list={[label, 'flex flex-wrap items-center gap-x-3 gap-y-1 text-muted']}>
+                        <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+                        <span aria-hidden="true">·</span>
+                        <span>{copy.readingTime(readingTime(post.body))}</span>
+                        {post.data.sourceName && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span>{post.data.sourceName}</span>
+                          </>
+                        )}
+                        {post.data.draft && <span class="rounded-full border border-bright-maroon px-2 py-0.5 text-bright-maroon">{copy.draft}</span>}
+                      </div>
+                      <h2 class="mt-4 max-w-[28ch] font-display text-display-m text-balance">
+                        <a
+                          href={`/blog/${post.id}/`}
+                          class="rounded-sm decoration-muted underline-offset-4 after:absolute after:inset-0 after:content-[''] group-hover:underline focus-visible:outline-none"
+                        >
+                          {post.data.title}
+                        </a>
+                      </h2>
+                      <p class="mt-3 max-w-[60ch] text-body-m text-muted">{post.data.description}</p>
+                      {post.data.tags.length > 0 && (
+                        <ul class="mt-4 flex flex-wrap gap-2" aria-label="Tags">
+                          {post.data.tags.map((tag) => (
+                            <li class:list={[label, 'rounded-full border border-rule px-3 py-1 text-muted']}>{tag}</li>
+                          ))}
+                        </ul>
+                      )}
+                      <span class="pointer-events-none absolute inset-x-[-12px] inset-y-2 rounded-2xl hidden outline-2 outline-ink group-has-[a:focus-visible]:block" aria-hidden="true"></span>
+                    </article>
+                  </li>
+                ))}
+              </ol>
+            )
+          }
+        </div>
+      </section>
+    </main>
+    <Footer />
+  </div>
+</Layout>

@@ -18,6 +18,8 @@ export const links = {
   linkedIn: '',
   x: '',
   email: '',
+  /** The founder's Substack (approved: supplied by the client for the blog). */
+  substack: 'https://substack.com/@lauweeekik',
 };
 
 // Not in Figma copy; designer-only labels (pending client approval).
@@ -26,6 +28,7 @@ export const navItems: [name: string, href: string][] = [
   ['How it works', '#process'],
   ['Case studies', '#work'],
   ['FAQ', '#faq'],
+  ['Blog', '/blog'],
 ];
 
 export const bookCta = 'Book a call';

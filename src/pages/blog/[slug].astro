@@ -1,0 +1,153 @@
+---
+// One page per post. Imported posts keep their original URL as canonical, so search engines credit the source.
+import { getEntry, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/layout/Header.astro';
+import Footer from '../../components/layout/Footer.astro';
+import Tag from '../../components/ui/Tag.astro';
+import { blogCopy as copy } from '../../data/blog';
+import { bookCta, meta } from '../../data/site';
+import { formatDate, getPosts, readingTime, siteUrl, type Post } from '../../lib/blog';
+import { button, label, shell, textLink } from '../../lib/styles';
+import '../../styles/blog.css';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { data } = post;
+const author = await getEntry(data.author);
+if (!author) throw new Error(`Unknown author "${data.author.id}" in blog post "${post.id}".`);
+const { Content } = await render(post);
+
+const url = siteUrl(`/blog/${post.id}/`);
+const canonical = data.canonicalUrl ?? url;
+const image = data.heroImage ? siteUrl(data.heroImage.src) : undefined;
+const minutes = readingTime(post.body);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: data.title,
+  description: data.description,
+  datePublished: data.pubDate.toISOString(),
+  dateModified: (data.updatedDate ?? data.pubDate).toISOString(),
+  author: { '@type': 'Person', name: author.data.name, jobTitle: author.data.role, ...(author.data.url && { url: author.data.url }) },
+  publisher: { '@type': 'Organization', name: 'Gallop Media', url: meta.url },
+  mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+  url,
+  ...(image && { image }),
+  ...(data.tags.length > 0 && { keywords: data.tags.join(', ') }),
+  ...(data.sourceUrl && { isBasedOn: data.sourceUrl }),
+};
+---
+
+<Layout
+  title={`${data.title} · Gallop Media`}
+  description={data.description}
+  canonical={canonical}
+  url={url}
+  ogType="article"
+  image={image}
+  jsonLd={jsonLd}
+  tone="dark"
+>
+  <Fragment slot="head">
+    <meta property="article:published_time" content={data.pubDate.toISOString()} />
+    {data.updatedDate && <meta property="article:modified_time" content={data.updatedDate.toISOString()} />}
+    <meta property="article:author" content={author.data.name} />
+    <link rel="alternate" type="application/rss+xml" title={copy.pageTitle} href="/blog/rss.xml" />
+  </Fragment>
+  <div id="top" class="min-h-dvh overflow-x-clip">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-6 focus:top-4 focus:z-50 focus:bg-paper focus:px-4 focus:py-3 focus:text-black">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <article data-tone="dark" aria-labelledby="post-title" class:list={[shell, 'pt-32 pb-24 lg:pt-40 lg:pb-32']}>
+        <div class="mx-auto max-w-[42rem]">
+          <a class:list={[textLink, label, 'text-muted hover:text-ink']} href="/blog/"><span aria-hidden="true">←&nbsp;</span>{copy.back}</a>
+          <header class="mt-8">
+            {data.draft && <Tag class="rounded-full border border-bright-maroon px-2 py-0.5 text-bright-maroon">{copy.draft}</Tag>}
+            <h1 id="post-title" class="mt-4 font-display text-display-m text-balance sm:text-display-l">{data.title}</h1>
+            <p class="mt-6 text-body-l text-muted">{data.description}</p>
+            <div class:list={[label, 'mt-8 flex flex-wrap items-center gap-x-3 gap-y-1 text-muted']}>
+              <span>{author.data.name}</span>
+              <span aria-hidden="true">·</span>
+              <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
+              <span aria-hidden="true">·</span>
+              <span>{copy.readingTime(minutes)}</span>
+            </div>
+            {
+              data.sourceUrl && (
+                <p class="mt-4 text-body-s text-muted">
+                  {copy.originallyPublished}{' '}
+                  <a class:list={[textLink, 'min-h-0 text-ink']} href={data.sourceUrl} rel="noopener">{data.sourceName}</a>
+                </p>
+              )
+            }
+          </header>
+        </div>
+
+        {
+          data.heroImage && (
+            <figure class="mx-auto mt-12 max-w-[1100px] overflow-hidden rounded-[24px] md:rounded-[32px]">
+              <Image src={data.heroImage} alt={data.heroImageAlt ?? ''} widths={[640, 1100, 1600]} sizes="(min-width: 1200px) 1100px, 100vw" loading="eager" class="h-auto w-full" />
+            </figure>
+          )
+        }
+
+        <div class="prose-post mx-auto mt-12 lg:mt-16">
+          <Content />
+        </div>
+
+        <footer class="mx-auto mt-16 max-w-[42rem] space-y-10 lg:mt-24">
+          {
+            data.sourceUrl && (
+              <p class="border-t border-rule pt-6 text-body-s text-muted">
+                {copy.originallyPublished}{' '}
+                <a class:list={[textLink, 'min-h-0 text-ink']} href={data.sourceUrl} rel="noopener">{data.sourceName}</a>
+              </p>
+            )
+          }
+          {
+            data.tags.length > 0 && (
+              <ul class="flex flex-wrap gap-2" aria-label="Tags">
+                {data.tags.map((tag) => <li class:list={[label, 'rounded-full border border-rule px-3 py-1 text-muted']}>{tag}</li>)}
+              </ul>
+            )
+          }
+          <section aria-labelledby="author-title" class="flex items-start gap-4 rounded-[24px] border border-rule p-6">
+            <span aria-hidden="true" class="grid size-12 shrink-0 place-items-center rounded-full bg-bright-maroon font-display text-display-m text-paper">{author.data.name.charAt(0)}</span>
+            <div>
+              <p class:list={[label, 'text-muted']}>{copy.writtenBy}</p>
+              <h2 id="author-title" class="mt-1 text-body-l font-medium">
+                {author.data.url ? <a class="underline decoration-muted underline-offset-4 hover:decoration-current" href={author.data.url} rel="author noopener">{author.data.name}</a> : author.data.name}
+              </h2>
+              <p class="text-body-m text-muted">{author.data.role}</p>
+              {author.data.bio && <p class="mt-3 text-body-m">{author.data.bio}</p>}
+            </div>
+          </section>
+        </footer>
+      </article>
+
+      <section data-tone="dark" aria-labelledby="post-cta-title" class:list={[shell, 'pb-24 lg:pb-32']}>
+        <div class="stage on-dark mx-auto max-w-[1100px] overflow-hidden rounded-[32px] p-4 sm:p-6">
+          <div class="glass flex flex-col items-start gap-6 p-8 sm:p-12 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h2 id="post-cta-title" class="font-display text-display-m">{copy.ctaTitle}</h2>
+              <p class="mt-3 max-w-[40ch] text-body-l text-muted">{copy.ctaText}</p>
+            </div>
+            <a class={button} href="/#booking">{bookCta}</a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <Footer />
+  </div>
+</Layout>
