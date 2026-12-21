@@ -3,7 +3,7 @@
 // name of the section you are in, and opens again on hover, focus or tap. It stays in view the whole way down the page.
 // On phones the links drop out of it.
 import Wordmark from '../ui/Wordmark.astro';
-import { bookCta, navItems } from '../../data/site';
+import { bookCta, bookingPage, navItems } from '../../data/site';
 
 // Section links point at the home page when the header is used on another page (e.g. /contact).
 const home = Astro.url.pathname === '/' ? '' : '/';
@@ -22,10 +22,10 @@ const names = ['Menu', ...navItems.map(([name]) => name), bookCta];
     <div data-island-list class="island-list">
       <span data-island-glow class="island-glow" aria-hidden="true"></span>
       {navItems.map(([name, href], i) => <a href={home + href} data-island-link style={`--i:${i}`}>{name}</a>)}
-      <a href={home + '#booking'} data-island-link class="island-list-cta" style={`--i:${navItems.length}`}>{bookCta}</a>
+      <a href={bookingPage} data-island-link class="island-list-cta" style={`--i:${navItems.length}`}>{bookCta}</a>
     </div>
   </nav>
-  <a href={home + '#booking'} class="island-cta">{bookCta}</a>
+  <a href={bookingPage} class="island-cta">{bookCta}</a>
 </header>
 
 <script>
@@ -36,7 +36,7 @@ const names = ['Menu', ...navItems.map(([name]) => name), bookCta];
   const reel = island.querySelector<HTMLElement>('[data-island-reel]')!;
   const names = [...island.querySelectorAll<HTMLElement>('[data-island-name]')];
   const links = [...island.querySelectorAll<HTMLAnchorElement>('[data-island-link]')];
-  const targets = links.map((a) => (a.pathname === location.pathname ? document.querySelector<HTMLElement>(a.hash) : null));
+  const targets = links.map((a) => (a.hash && a.pathname === location.pathname ? document.querySelector<HTMLElement>(a.hash) : null));
   const wide = matchMedia('(min-width: 900px)');
 
   // It is open at the top of the page, under the pointer, while a link has keyboard focus, or when tapped open.

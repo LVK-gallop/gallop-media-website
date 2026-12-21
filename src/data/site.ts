@@ -30,6 +30,8 @@ export const navItems: [name: string, href: string][] = [
 ];
 
 export const bookCta = 'Book a call';
+/** Every "Book a call" button leads here: the page with the Calendly scheduler. */
+export const bookingPage = '/contact';
 
 export const footer = {
   profile: 'Launches for consumer technology companies entering new markets.',

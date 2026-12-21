@@ -1,5 +1,6 @@
 ---
 import { hero } from '../../data/hero';
+import { bookingPage } from '../../data/site';
 import { button } from '../../lib/styles';
 ---
 
@@ -9,7 +10,7 @@ import { button } from '../../lib/styles';
 >
   <p class="text-body-l">{hero.subhead}</p>
   <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-    <a href="#booking" class={button}>{hero.cta}</a>
+    <a href={bookingPage} class={button}>{hero.cta}</a>
     <p class="text-body-m text-muted">{hero.ctaNote}</p>
   </div>
 </div>

@@ -2,9 +2,9 @@
 // One message, one choice, one button. The horizon rises behind them as the section arrives.
 import LightField from '../ui/LightField.astro';
 import Reveal from '../ui/Reveal.astro';
-import CalendlyEmbed from './CalendlyEmbed.astro';
 import { bookingCopy } from '../../data/booking';
-import { shell } from '../../lib/styles';
+import { bookingPage } from '../../data/site';
+import { button, shell } from '../../lib/styles';
 
 // Hyphenated words ("30-minute") stay on one line.
 const titleWords = bookingCopy.title.split(' ');
@@ -29,7 +29,7 @@ const titleWords = bookingCopy.title.split(' ');
           }
         </div>
       </fieldset>
-      <CalendlyEmbed />
+      <a class:list={[button, 'mt-9']} href={bookingPage}>{bookingCopy.cta}</a>
     </div>
     <p class="dawn-foot text-body-s text-paper/80">{bookingCopy.capacity}</p>
   </div>

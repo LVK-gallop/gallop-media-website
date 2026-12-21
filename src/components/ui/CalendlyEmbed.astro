@@ -1,9 +1,14 @@
 ---
-// Calendly inline scheduler for the "Book a call" section. The event URL comes from `links.booking` in
+// Calendly inline scheduler for the booking page (/contact). The event URL comes from `links.booking` in
 // src/data/site.ts. Calendly's script loads only once the section nears the viewport, never on page load.
 // Without JavaScript, or if the script fails, the reserved box shows a plain "Book on Calendly" link.
 import { links } from '../../data/site';
 import { bookingCopy } from '../../data/booking';
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
 
 // Colours from the brand tokens in global.css (Calendly wants hex without "#").
 const theme = { background_color: '0a0a0a', text_color: 'f5f5f2', primary_color: 'c42a48' };
@@ -13,14 +18,15 @@ url.searchParams.set('hide_gdpr_banner', '1');
 for (const [key, value] of Object.entries(theme)) url.searchParams.set(key, value);
 ---
 
-<div class="mt-9 w-[calc(100%+2.5rem)] max-w-[1000px] self-center sm:w-full">
+<div class:list={['w-full', className]}>
   <div
     data-calendly
-    class="calendly-inline-widget relative h-[1000px] min-w-[320px] overflow-hidden rounded-[20px] bg-black md:h-[700px]"
+    class="calendly-inline-widget relative h-[1000px] min-w-[320px] overflow-hidden rounded-[20px] border border-rule bg-black md:h-[700px]"
     data-url={url.href}
   >
     <div data-calendly-fallback class="absolute inset-0 grid place-items-center p-6 text-center">
-      <p>
+      <p data-calendly-loading hidden role="status" class="text-ui text-steel">{bookingCopy.calendlyLoading}</p>
+      <p data-calendly-link>
         <a class="inline-flex min-h-11 items-center text-ui text-paper underline decoration-steel underline-offset-4 hover:decoration-current" href={links.booking} rel="noopener">
           {bookingCopy.calendlyFallback}
         </a>
@@ -49,6 +55,13 @@ for (const [key, value] of Object.entries(theme)) url.searchParams.set(key, valu
 
   document.querySelectorAll<HTMLElement>('[data-calendly]').forEach((box) => {
     const fallback = box.querySelector<HTMLElement>('[data-calendly-fallback]')!;
+    const loadingNote = box.querySelector<HTMLElement>('[data-calendly-loading]')!;
+    const link = box.querySelector<HTMLElement>('[data-calendly-link]')!;
+    const status = (state: 'loading' | 'failed' | 'ready') => {
+      fallback.hidden = state === 'ready';
+      loadingNote.hidden = state !== 'loading';
+      link.hidden = state !== 'failed';
+    };
 
     // Carry the visit's campaign tags into the booking, so Calendly reports where it came from.
     const url = new URL(box.dataset.url!);
@@ -61,17 +74,29 @@ for (const [key, value] of Object.entries(theme)) url.searchParams.set(key, valu
 
     const showFallback = () => {
       box.querySelector('iframe')?.remove();
-      fallback.hidden = false;
+      status('failed');
+    };
+
+    // "Loading calendar…" stays over the box until Calendly says the calendar is showing.
+    const onMessage = (e: MessageEvent) => {
+      const frame = box.querySelector('iframe');
+      if (e.origin !== 'https://calendly.com' || !frame || e.source !== frame.contentWindow) return;
+      if (!String(e.data?.event ?? '').startsWith('calendly.')) return;
+      removeEventListener('message', onMessage);
+      status('ready');
     };
 
     const start = async () => {
-      fallback.hidden = true;
+      status('loading');
+      addEventListener('message', onMessage);
       try {
         await loadScript();
         // widget.js sets up .calendly-inline-widget boxes it finds when it first runs; any box it missed is set up here.
         if (!box.querySelector('iframe')) calendly()?.initInlineWidget({ url: url.href, parentElement: box });
-        // Blocked by an extension or a network that strips the iframe: offer the link again.
+        // Blocked by an extension or a network that strips the iframe: offer the link instead.
         setTimeout(() => !box.querySelector('iframe') && showFallback(), 4000);
+        // Never leave the visitor on "Loading…": if the iframe is slow to report, uncover it anyway.
+        setTimeout(() => box.querySelector('iframe') && status('ready'), 12000);
       } catch {
         showFallback();
       }
@@ -88,3 +113,10 @@ for (const [key, value] of Object.entries(theme)) url.searchParams.set(key, valu
     io.observe(box);
   });
 </script>
+
+<style is:global>
+  /* Calendly's own spinner needs its stylesheet, which we don't load; the "Loading calendar…" note stands in. */
+  [data-calendly] .calendly-spinner {
+    display: none;
+  }
+</style>

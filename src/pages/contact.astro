@@ -1,13 +1,16 @@
 ---
-// Contact page. Self-contained: the form, its HubSpot wiring and the thank-you booking state live in
-// ContactForm.astro. Copy is pending approval (src/data/contact.ts).
+// Booking page. Every "Book a call" button on the site leads here (see `bookingPage` in src/data/site.ts).
+// The Calendly scheduler loads only on this page, so the home page stays light. Copy: src/data/booking.ts.
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
-import ContactForm from '../components/forms/ContactForm.astro';
-import Placeholder from '../components/ui/Placeholder.astro';
-import { contactCopy as copy } from '../data/contact';
+import CalendlyEmbed from '../components/ui/CalendlyEmbed.astro';
+import Tag from '../components/ui/Tag.astro';
+import { bookingCopy as copy } from '../data/booking';
 import { grid, shell } from '../lib/styles';
+
+// Hyphenated words ("30-minute") stay on one line.
+const titleWords = copy.title.split(' ');
 ---
 
 <Layout title={copy.pageTitle} description={copy.pageDescription}>
@@ -15,18 +18,14 @@ import { grid, shell } from '../lib/styles';
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-6 focus:top-4 focus:z-50 focus:bg-paper focus:px-4 focus:py-3 focus:text-black">Skip to content</a>
     <Header />
     <main id="main" tabindex="-1">
-      <section data-tone="dark" aria-labelledby="contact-title" class:list={[shell, grid, 'gap-y-12 pt-32 pb-24 lg:pt-40 lg:pb-32']}>
+      <section data-tone="dark" aria-labelledby="booking-page-title" class:list={[shell, grid, 'gap-y-12 pt-32 pb-24 lg:pt-40 lg:pb-32']}>
         <div class="col-span-4 md:col-span-12 lg:col-span-4">
-          <h1 id="contact-title" class="font-display text-display-l min-[1536px]:text-display-xl">{copy.title}</h1>
-          <p class="mt-8 max-w-[36ch] text-body-l text-muted">
-            {copy.intro.startsWith('[') ? <Placeholder>{copy.intro}</Placeholder> : copy.intro}
-          </p>
+          <Tag class="text-muted">{copy.pageLabel}</Tag>
+          <h1 id="booking-page-title" class="mt-6 max-w-[16ch] font-display text-display-l min-[1536px]:text-display-xl">{titleWords.map((w, i) => <>{i > 0 && ' '}{w.includes('-') ? <span class="whitespace-nowrap">{w}</span> : w}</>)}</h1>
+          <p class="mt-8 max-w-[44ch] text-body-l text-muted">{copy.body}</p>
+          <p class="mt-6 text-body-s text-muted">{copy.capacity}</p>
         </div>
-        <div class="stage on-dark col-span-4 overflow-hidden rounded-[32px] p-4 sm:p-6 md:col-span-12 lg:col-span-8">
-          <div class="glass p-6 sm:p-10">
-            <ContactForm />
-          </div>
-        </div>
+        <CalendlyEmbed class="col-span-4 md:col-span-12 lg:col-span-8" />
       </section>
     </main>
     <Footer />

@@ -1,6 +1,6 @@
 // Booking. The scheduling page is Calendly; its URL lives in one place, `links.booking` in src/data/site.ts.
-// The Book a call section embeds it inline (CalendlyEmbed.astro); the contact form's thank-you state embeds it too.
-// Calendly loads only when needed (section near the viewport / after a submit), never on page load.
+// It is embedded on its own page (/contact, see `bookingPage`), so the home page never loads Calendly.
+// Calendly's script loads only when the calendar nears the viewport.
 import { links } from './site';
 
 export type BookingProvider = 'calendly' | 'hubspot';
@@ -12,6 +12,10 @@ export const booking: { provider: BookingProvider | null; url: string } = {
 
 // Figma "Section 2" §9 (Book a call). Copy as in the designer's code.
 export const bookingCopy = {
+  /** Booking page (/contact). PENDING APPROVAL. */
+  pageTitle: 'Book a call · Gallop Media',
+  pageDescription: 'Book a 30-minute working session on your launch with Gallop Media.',
+  pageLabel: 'Book a call',
   title: 'Start with a 30-minute working session on your launch',
   /** PENDING APPROVAL: free Launch Plan. */
   body: 'A 30-minute working session on your launch date, audiences and claims. Within three business days you receive a free one-page Launch Plan with a recommended scope and the full budget.',
@@ -24,6 +28,7 @@ export const bookingCopy = {
   embedTitle: 'Book a call with Gallop Media',
   /** Shown when JavaScript is off or Calendly's script can't load. */
   calendlyFallback: 'Book on Calendly',
+  calendlyLoading: 'Loading calendar…',
 };
 
 export interface BookingPrefill {

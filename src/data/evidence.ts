@@ -1,6 +1,6 @@
 import type { FilmSlot } from './types';
 
-// Figma "Section 2": "Every capability carries a label" and "What Gallop Media guarantees". Copy as in the designer's code.
+// Figma "Section 2": "Every capability carries a label". Copy as in the designer's code.
 export const evidence = {
   title: 'Every capability carries a label',
   selectedLabel: 'Selected label', // designer-only
@@ -25,13 +25,3 @@ export const footage: { name: string; explanation: string; film: FilmSlot }[] = 
 
 /** Glow position for each thumbnail's stage (x%, y%). */
 export const footageGlows: [number, number][] = [[85, 10], [15, 105], [90, 95], [50, 112]];
-
-export const guarantee = {
-  /** Figma heading: "What Gallop Media guarantees". */
-  title: 'Guarantee',
-  /** PENDING APPROVAL: guarantee wording and the 150,000 vs 3,000,000 views figure. */
-  views: '[INSERT COUNSEL-APPROVED GUARANTEE WORDING — CONFIRM 150,000 VS 3,000,000 VIEW CLAIM BEFORE PUBLICATION]',
-  /** PENDING APPROVAL: guarantees. */
-  lines: ['Guaranteed attendance from your approved guest list.', 'If we mislabel a capability, we re-edit every affected asset at our cost.'],
-  conditions: 'Conditions apply.',
-};
