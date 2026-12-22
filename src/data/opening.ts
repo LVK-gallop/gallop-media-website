@@ -1,9 +1,13 @@
-// Opening card and manifesto. Matches Figma "Section 2" §1 (Label + Manifesto).
+// Opening film and manifesto. The film replaced the Figma "Section 2" §1 label card.
+/** PENDING APPROVAL: the film is Steve Jobs Archive footage (1996). Confirm the rights to use it, and his name and likeness, before launch. */
 export const opening = {
-  label: 'The launch partner for consumer technology, robotics and physical AI',
-  // Decorative frame readouts and scroll cue (designer-only, not in Figma).
-  fps: '6 FPS',
-  scrollCue: 'Scroll',
+  filmName: 'Steve Jobs on the art of storytelling, 1996',
+  startClick: 'Click to play with sound',
+  startTap: 'Tap to play with sound',
+  soundOn: 'Sound on',
+  soundOff: 'Sound off',
+  muteLabel: 'Turn sound off',
+  unmuteLabel: 'Turn sound on',
 };
 
 export const manifesto =

@@ -9,6 +9,6 @@ const { label, pressed, ...rest } = Astro.props;
   type="button"
   aria-label={label}
   aria-pressed={pressed === undefined ? undefined : pressed ? 'true' : 'false'}
-  class="glass glass-pill min-h-11 cursor-pointer px-[18px] py-3 font-label text-label font-medium uppercase tracking-[.08em] text-ink transition-colors duration-150 ease-gallop hover:bg-ink/20 disabled:cursor-not-allowed disabled:opacity-80"
+  class="glass glass-pill min-h-11 cursor-pointer px-[1.125rem] py-3 font-label text-label font-medium uppercase tracking-[.08em] text-ink transition-colors duration-150 ease-gallop hover:bg-ink/20 disabled:cursor-not-allowed disabled:opacity-80"
   {...rest}><slot /></button
 >

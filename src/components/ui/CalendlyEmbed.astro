@@ -10,18 +10,17 @@ interface Props {
 }
 const { class: className } = Astro.props;
 
-// Colours from the brand tokens in global.css (Calendly wants hex without "#").
-const theme = { background_color: '0a0a0a', text_color: 'f5f5f2', primary_color: 'c42a48' };
-
 const url = new URL(links.booking);
 url.searchParams.set('hide_gdpr_banner', '1');
-for (const [key, value] of Object.entries(theme)) url.searchParams.set(key, value);
+// The page beside the calendar already says what the call is, so the calendar opens straight on the dates.
+url.searchParams.set('hide_event_type_details', '1');
+// The box below is as tall as Calendly's month view (602px plus borders), so the month shows without scrolling.
 ---
 
 <div class:list={['w-full', className]}>
   <div
     data-calendly
-    class="calendly-inline-widget relative h-[1000px] min-w-[320px] overflow-hidden rounded-[20px] border border-rule bg-black md:h-[700px]"
+    class="calendly-inline-widget relative h-[604px] min-w-[320px] overflow-hidden rounded-[1.25rem] border border-rule bg-black"
     data-url={url.href}
   >
     <div data-calendly-fallback class="absolute inset-0 grid place-items-center p-6 text-center">
@@ -118,5 +117,11 @@ for (const [key, value] of Object.entries(theme)) url.searchParams.set(key, valu
   /* Calendly's own spinner needs its stylesheet, which we don't load; the "Loading calendar…" note stands in. */
   [data-calendly] .calendly-spinner {
     display: none;
+  }
+  /* Calendly only takes custom colours on a paid plan, so its white theme is recoloured here: white becomes the site
+     black, and all text turns white. With a paid plan, pass background_color, text_color and primary_color in the URL
+     instead and remove this filter; using both would turn the calendar light. */
+  [data-calendly] iframe {
+    filter: grayscale(1) invert(0.9867) brightness(3);
   }
 </style>

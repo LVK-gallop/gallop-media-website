@@ -1,7 +1,6 @@
 @import 'tailwindcss';
 @import './effects.css';
 @import './nav.css';
-@import './panes.css';
 @import './projects.css';
 
 /* The designer's Figma Make export lives in /code for reference only; keep its classes out of the build. */
@@ -17,7 +16,7 @@
   --color-deep-maroon: #9b1632;
   --color-dark-maroon: #6e0e23;
   --color-white: #ffffff;
-  /* The hot core of the light in the navigation capsule. Only ever part of a glow, never a flat fill or text colour. */
+  /* Marks the current section in the phone navigation menu. */
   --color-ember: #ff5533;
   /* Self-hosted through Fontsource (see Layout.astro). Weights come from the variable fonts. */
   --font-sans: 'Geist Variable', sans-serif;
@@ -27,26 +26,26 @@
   --font-abhaya: 'Abhaya Libre', serif;
   --font-mono: 'Geist Mono Variable', monospace;
   --font-label: 'Geist Mono Variable', monospace;
-  --text-display-xl: 96px;
-  --text-display-xl--line-height: 96px;
-  --text-display-l: 56px;
-  --text-display-l--line-height: 58px;
-  --text-display-m: 32px;
-  --text-display-m--line-height: 36px;
-  --text-body-l: 20px;
-  --text-body-l--line-height: 30px;
-  --text-body-m: 16px;
-  --text-body-m--line-height: 24px;
-  --text-body-s: 13px;
-  --text-body-s--line-height: 20px;
-  --text-data-m: 32px;
-  --text-data-m--line-height: 36px;
-  --text-data-xl: 72px;
-  --text-data-xl--line-height: 72px;
-  --text-ui: 14px;
-  --text-ui--line-height: 16px;
-  --text-label: 12px;
-  --text-label--line-height: 16px;
+  --text-display-xl: 6rem;
+  --text-display-xl--line-height: 6rem;
+  --text-display-l: 3.5rem;
+  --text-display-l--line-height: 3.625rem;
+  --text-display-m: 2rem;
+  --text-display-m--line-height: 2.25rem;
+  --text-body-l: 1.25rem;
+  --text-body-l--line-height: 1.875rem;
+  --text-body-m: max(14px, 1rem);
+  --text-body-m--line-height: max(21px, 1.5rem);
+  --text-body-s: max(12px, 0.8125rem);
+  --text-body-s--line-height: max(18px, 1.25rem);
+  --text-data-m: 2rem;
+  --text-data-m--line-height: 2.25rem;
+  --text-data-xl: 4.5rem;
+  --text-data-xl--line-height: 4.5rem;
+  --text-ui: max(13px, 0.875rem);
+  --text-ui--line-height: max(15px, 1rem);
+  --text-label: max(11px, 0.75rem);
+  --text-label--line-height: max(15px, 1rem);
   --ease-gallop: cubic-bezier(0.2, 0, 0, 1);
 }
 
@@ -68,24 +67,28 @@
 
 @layer base {
   :root {
-    --ground: var(--color-black);
-    --ink: var(--color-paper);
-    --muted: var(--color-steel);
-    --rule: color-mix(in srgb, var(--color-steel) 28%, var(--color-black));
-    --site-margin: 24px;
-    transition: --ground 600ms var(--ease-gallop), --ink 600ms var(--ease-gallop), --muted 600ms var(--ease-gallop), --rule 600ms var(--ease-gallop);
+    /* --dark runs from 0 (white page) to 1 (black page) and follows the scroll; --light-text runs from 0 (black text)
+       to 1 (white text). Both are set by tone() in page-effects.ts. Text swaps quickly at the grey where black and white
+       read equally well, so it never fades into the page, and muted text moves towards full ink around that point. */
+    --dark: 1;
+    --light-text: 1;
+    --mid: calc(100% * (1 - max(2 * var(--dark) - 1, 1 - 2 * var(--dark))));
+    --ground: color-mix(in srgb, var(--color-black) calc(var(--dark) * 100%), var(--color-paper));
+    --ink: color-mix(in srgb, var(--color-paper) calc(var(--light-text) * 100%), var(--color-black));
+    --muted: color-mix(in srgb, var(--ink) var(--mid), color-mix(in srgb, var(--color-steel) calc(var(--light-text) * 100%), var(--color-slate)));
+    --rule: color-mix(in srgb, color-mix(in srgb, var(--color-steel) calc(var(--light-text) * 100%), var(--color-slate)) 29%, var(--ground));
+    --site-margin: 1.5rem;
   }
-  :root[data-tone='light'] {
-    --ground: var(--color-paper);
-    --ink: var(--color-black);
-    --muted: var(--color-slate);
-    --rule: color-mix(in srgb, var(--color-slate) 30%, var(--color-paper));
-  }
-  @media (min-width: 768px) { :root { --site-margin: 48px; } }
-  @media (min-width: 1280px) { :root { --site-margin: 96px; } }
-  @media (min-width: 1600px) { :root { --site-margin: 120px; } }
+  :root[data-tone='light'] { --dark: 0; --light-text: 0; }
+  /* The size of the whole site on desktop. Text, spacing and components are in rem and vw * --k, so change both numbers
+     together (85% and .85). Small text has a pixel minimum, and phones and tablets stay at full size. */
+  :root { --k: 1; }
+  @media (min-width: 1024px) { :root { --k: .85; font-size: 85%; } }
+  @media (min-width: 768px) { :root { --site-margin: 3rem; } }
+  @media (min-width: 1280px) { :root { --site-margin: 6rem; } }
+  @media (min-width: 1600px) { :root { --site-margin: 7.5rem; } }
   [hidden] { display: none !important; }
-  html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; scroll-behavior: smooth; scroll-padding-top: 96px; }
+  html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; scroll-behavior: smooth; scroll-padding-top: 6rem; }
   body { background: var(--ground); color: var(--ink); font-family: var(--font-sans); font-size: var(--text-body-m); line-height: var(--text-body-m--line-height); }
   h1, h2, h3 { letter-spacing: -0.01em; }
   :where(a, button, input, select, textarea, summary, [role='button'], [role='tab'], [role='slider']):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

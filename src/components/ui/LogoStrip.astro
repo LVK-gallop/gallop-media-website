@@ -1,0 +1,57 @@
+---
+// Client logos drifting left to right in a loop. They take the page's text colour and show their own on hover.
+// The list repeats so the loop has no gap on wide screens; only the first copy is read out, or shown without motion.
+import type { ClientLogo } from '../../data/types';
+
+interface Props {
+  logos: ClientLogo[];
+  label: string;
+}
+const { logos, label } = Astro.props;
+const COPIES = 4; // even: the loop moves by half of the track
+---
+
+<div class="logos" role="group" aria-label={label}>
+  <div class="logos-track">
+    {
+      Array.from({ length: COPIES }, (_, copy) => (
+        <ul aria-hidden={copy > 0 ? 'true' : undefined}>
+          {logos.map(({ name, logo, height }) => (
+            <li>
+              <img src={logo.src} width={logo.width} height={logo.height} alt={copy ? '' : name} decoding="async" style={`--h:${height}rem`} />
+            </li>
+          ))}
+        </ul>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .logos {
+    overflow: hidden; margin-inline: calc(var(--site-margin) * -1); padding-block: 1.5rem;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  }
+  .logos-track { display: flex; width: max-content; animation: logos 70s linear infinite; }
+  .logos:hover .logos-track { animation-play-state: paused; }
+  ul { display: flex; flex: none; align-items: center; }
+  li { flex: none; padding-inline: 2.25rem; }
+  img { width: auto; max-width: none; height: calc(var(--h) * .85); filter: brightness(0) invert(var(--light-text)); }
+  @media (min-width: 1024px) {
+    li { padding-inline: 3.25rem; }
+    img { height: calc(var(--h) * 1.15); }
+  }
+  @media (hover: hover) {
+    img { transition: filter 250ms var(--ease-gallop); }
+    img:hover { filter: none; }
+  }
+  @keyframes logos { from { transform: translateX(-50%); } to { transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .logos { overflow: visible; margin-inline: 0; -webkit-mask-image: none; mask-image: none; }
+    .logos-track { width: auto; animation: none; }
+    ul { flex: 1; flex-wrap: wrap; gap: 2.5rem 4rem; }
+    ul[aria-hidden] { display: none; }
+    li { padding-inline: 0; }
+  }
+</style>

@@ -17,8 +17,7 @@ const names = ['Menu', ...navItems.map(([name]) => name), bookCta];
 ---
 
 <header data-island data-open="true" class="island">
-  <span class="island-edge" aria-hidden="true"></span>
-  <Wordmark class="w-[128px] md:w-[148px]" />
+  <Wordmark class="w-[8rem] md:w-[9.25rem]" />
   <button type="button" data-island-toggle aria-expanded="false" aria-controls="site-links" class="island-toggle">
     <span class="sr-only">Menu. Current section:</span>
     <span class="island-ticker"><span data-island-reel>{names.map((n) => <span data-island-name>{n}</span>)}</span></span>
@@ -61,9 +60,10 @@ const names = ['Menu', ...navItems.map(([name]) => name), bookCta];
     // On wide screens tabbing to a link opens the capsule, so the button is not a stop of its own.
     toggle.tabIndex = wide.matches ? -1 : 0;
     const name = names[here + 1];
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
     reel.style.transform = `translateY(${-(here + 1) * 100}%)`;
     island.style.setProperty('--name', `${name.offsetWidth}px`);
-    island.style.setProperty('--slot', `${open ? list.scrollWidth : name.offsetWidth + 66}px`);
+    island.style.setProperty('--slot', `${open ? list.scrollWidth : name.offsetWidth + 66 * rem}px`);
     links.forEach((a, i) => (i === here ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
     light(links[here]);
   };
@@ -72,7 +72,6 @@ const names = ['Menu', ...navItems.map(([name]) => name), bookCta];
     const was = `${atTop}${here}`;
     atTop = scrollY < 120;
     here = targets.reduce((found, t, i) => (t && t.getBoundingClientRect().top < innerHeight * 0.4 ? i : found), -1);
-    island.style.setProperty('--page', (scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)).toFixed(4));
     if (was !== `${atTop}${here}`) render();
   };
   addEventListener('scroll', () => (frame ||= requestAnimationFrame(update)), { passive: true });

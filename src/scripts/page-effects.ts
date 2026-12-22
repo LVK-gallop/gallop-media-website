@@ -4,17 +4,60 @@ import { clamp, onVisible, prefersReducedMotion } from './motion';
 import { mountLights } from './light';
 import { mountSheets } from './sheet';
 
-/** useTone: the section crossing the middle of the viewport sets the page tone (dark or light). */
+/**
+ * The page turns from white to black with the scroll, over most of a screen, as the first dark section after a light one
+ * comes up. The value eases towards the scroll position, so wheel steps and menu jumps glide too.
+ */
 function tone() {
   const root = document.documentElement;
-  const io = new IntersectionObserver(
-    (entries) =>
-      entries.forEach((e) => {
-        if (e.isIntersecting) root.dataset.tone = (e.target as HTMLElement).dataset.tone;
-      }),
-    { rootMargin: '-50% 0px -50% 0px' },
-  );
-  document.querySelectorAll('[data-tone]').forEach((el) => io.observe(el));
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-tone]')].filter((el) => el !== root);
+  const next = sections.find((el, i) => el.dataset.tone === 'dark' && sections[i - 1]?.dataset.tone === 'light');
+  if (!next) {
+    if (sections[0]) root.dataset.tone = sections[0].dataset.tone;
+    return;
+  }
+
+  const START = 1.1; // begins with the dark section just below the screen (1 = bottom edge, 0 = top edge)
+  const END = 0.35; // fully black with it a third of the way down
+  const FLIP = 0.55; // the grey where black and white text have equal contrast
+  const GLIDE = 200; // ms the colour takes to catch up with the scroll
+  const SWAP = 250; // ms for text to change between black and white
+  const reduced = prefersReducedMotion();
+
+  const target = () => {
+    const t = clamp((START - next.getBoundingClientRect().top / innerHeight) / (START - END));
+    return reduced ? Math.round(t) : t * t * (3 - 2 * t);
+  };
+  const textGoal = (v: number) => (v < FLIP ? 0 : 1);
+  let value = target();
+  let text = textGoal(value);
+  let last = 0;
+  let frame = 0;
+  const paint = () => {
+    root.style.setProperty('--dark', value.toFixed(4));
+    root.style.setProperty('--light-text', text.toFixed(4));
+    root.dataset.tone = textGoal(value) ? 'dark' : 'light';
+  };
+  const step = (now: number) => {
+    const dt = clamp(now - last, 0, 50);
+    const goal = target();
+    value += (goal - value) * (reduced ? 1 : 1 - Math.exp(-dt / GLIDE));
+    if (Math.abs(goal - value) < 0.002) value = goal;
+    const wanted = textGoal(value);
+    const move = reduced ? 1 : dt / SWAP;
+    text = wanted ? Math.min(1, text + move) : Math.max(0, text - move);
+    last = now;
+    paint();
+    frame = value === goal && text === wanted ? 0 : requestAnimationFrame(step);
+  };
+  const wake = () => {
+    if (frame || target() === value) return;
+    last = performance.now();
+    frame = requestAnimationFrame(step);
+  };
+  paint();
+  addEventListener('scroll', wake, { passive: true });
+  addEventListener('resize', wake);
 }
 
 /** Glass specular and stage glow follow the pointer; skipped under reduced motion. */

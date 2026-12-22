@@ -1,0 +1,61 @@
+---
+// Two cards under the client logos, built alike: a client mark on top, what it proves below.
+// The award card shows Theodent's mark; the NDA card shows a mark blurred past reading.
+import theodent from '../../assets/clients/theodent.svg';
+import { behanceFeature, proof } from '../../data/hero';
+---
+
+<div class="grid gap-3 lg:grid-cols-2 lg:gap-4">
+  <div class="proof-card on-dark">
+    <div class="proof-mark"><img src={theodent.src} width={theodent.width} height={theodent.height} alt="Theodent" loading="lazy" /></div>
+    <div class="proof-text">
+      <div>
+        <h3 class="font-display">{proof.awardTitle}</h3>
+        <p class="text-body-m text-muted">{proof.awardNote}</p>
+      </div>
+      <a class="proof-ribbons" href={behanceFeature.url} aria-label={behanceFeature.linkLabel}>
+        <span class="text-body-s">{behanceFeature.caption}</span>
+        <span class="proof-ribbon-row">{behanceFeature.badges.map(({ image }) => <img src={image.src} width="31" height="57" alt="" />)}</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="proof-card proof-nda on-dark">
+    <div class="proof-mark" aria-hidden="true"><span>Confidential</span></div>
+    <div class="proof-text">
+      <div>
+        <h3 class="font-display">{proof.ndaTitle}</h3>
+        <p class="text-body-m text-muted">{proof.ndaNote}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  /* Flat on purpose: solid panels with no outline, glow or gradient. */
+  .proof-card { display: flex; flex-direction: column; overflow: hidden; border-radius: 1.5rem; background: #151515; }
+  .proof-mark { display: grid; flex: 1; place-items: center; min-height: 13rem; padding: 2rem 1.5rem; }
+  .proof-mark img { width: min(100%, 21rem); height: auto; }
+  .proof-text { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.5rem; padding: 0 1.5rem 1.5rem; }
+  .proof-text h3 { font-size: 2.25rem; line-height: 1.1; text-wrap: balance; }
+  .proof-text p { margin-top: .625rem; max-width: 46ch; text-wrap: pretty; }
+
+  .proof-ribbons { display: flex; align-items: center; gap: 1rem; }
+  .proof-ribbons > span:first-child { text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 4px; }
+  .proof-ribbons:hover > span:first-child { text-decoration-color: currentColor; }
+  .proof-ribbon-row { display: flex; gap: .5rem; }
+  .proof-ribbons img { width: 2.75rem; height: auto; }
+
+  .proof-nda .proof-mark span { font-size: clamp(2.5rem, 9vw, 3.75rem); font-weight: 700; letter-spacing: .02em; line-height: 1; filter: blur(.7rem); user-select: none; }
+
+  @media (min-width: 1024px) {
+    .proof-mark { min-height: 17rem; }
+    .proof-text { padding: 0 2rem 2rem; }
+    .proof-text h3 { font-size: 2.75rem; }
+  }
+  /* Side by side, the text areas share one height so both headlines sit on the same line. */
+  @media (min-width: 1024px) {
+    .proof-text { flex-wrap: nowrap; align-items: flex-start; min-height: 10.5rem; }
+    .proof-ribbons { flex: none; flex-direction: column-reverse; align-items: flex-end; gap: .625rem; }
+  }
+</style>

@@ -1,28 +1,67 @@
 ---
-import FlutedHorse from '../horse/FlutedHorse.astro';
-import Tag from '../ui/Tag.astro';
+// The site opens on a film filling the screen, which settles into this card after a few seconds. The behaviour is in
+// scripts/opening.ts; index.astro sets <html data-intro> before the first paint.
 import { opening } from '../../data/opening';
-import { label } from '../../lib/styles';
+import { asset } from '../../lib/styles';
 ---
 
 <section data-tone="light" aria-label="Opening" class="px-[var(--site-margin)] pb-10 pt-24 md:pt-28">
-  <div data-static-stage data-opening class="on-dark relative mx-auto h-[calc(100svh-8rem)] max-h-[920px] min-h-[560px] max-w-[1680px] overflow-hidden rounded-[32px] border border-rule bg-black">
-    <FlutedHorse class="absolute inset-0" />
-    <div class="absolute inset-x-6 top-6 flex justify-between sm:inset-x-10 sm:top-8">
-      <Tag class="text-muted" data-frame>FR 0001</Tag>
-      <Tag class="text-muted">{opening.fps}</Tag>
+  <div data-opening class="opening">
+    <div data-opening-stage class="opening-stage on-dark">
+      <canvas data-opening-fill width="72" height="48" aria-hidden="true"></canvas>
+      <video data-opening-video aria-label={opening.filmName} src={asset('opening.mp4')} poster={asset('opening.jpg')} width="714" height="480" muted playsinline preload="auto"></video>
+      <p class="opening-gate" aria-hidden="true"><span class="for-mouse">{opening.startClick}</span><span class="for-touch">{opening.startTap}</span></p>
+      <div class="opening-controls">
+        <button type="button" data-opening-sound data-on={opening.soundOn} data-off={opening.soundOff} data-on-label={opening.muteLabel} data-off-label={opening.unmuteLabel} aria-label={opening.unmuteLabel} class="opening-sound">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" fill="currentColor"></path>
+            <path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"></path>
+            <path class="cross" d="m16 9.5 5 5m0-5-5 5"></path>
+          </svg>
+          <span data-opening-sound-text>{opening.soundOff}</span>
+        </button>
+      </div>
     </div>
-    <p class="absolute bottom-8 left-6 max-w-[15ch] text-pretty font-abhaya text-display-m sm:bottom-12 sm:left-10 md:text-display-l lg:max-w-[18ch]">{opening.label}</p>
-    <span aria-hidden="true" class:list={[label, 'cue absolute bottom-8 right-6 text-center text-muted sm:bottom-12 sm:right-10']}>{opening.scrollCue}</span>
   </div>
 </section>
 
+<style>
+  /* The frame has a title and captions at its edges, so it is always shown whole; a blurred copy fills the rest. */
+  .opening { position: relative; margin-inline: auto; aspect-ratio: 714 / 480; }
+  .opening-stage { position: absolute; inset: 0; overflow: hidden; border-radius: 1.25rem; background: #000; }
+  canvas { position: absolute; inset: -4rem; width: calc(100% + 8rem); height: calc(100% + 8rem); object-fit: cover; filter: blur(2rem) brightness(.55); }
+  video { position: relative; display: block; width: 100%; height: 100%; object-fit: contain; }
+  .opening-controls { position: absolute; right: .75rem; bottom: .75rem; display: flex; align-items: center; gap: 1rem; }
+  .opening-sound {
+    display: inline-flex; min-height: 44px; align-items: center; gap: .5rem; border-radius: 999px; padding: 0 1.125rem 0 .875rem; cursor: pointer;
+    background: var(--color-paper); color: var(--color-black); font-size: var(--text-ui); font-weight: 500; white-space: nowrap;
+  }
+  .opening-sound:hover { background: #fff; }
+  .opening-sound:focus-visible { outline: 2px solid var(--color-paper); }
+  .opening-sound:not([data-sound='on']) .waves, .opening-sound[data-sound='on'] .cross { display: none; }
+  .opening-gate { position: absolute; inset: 0; display: none; place-items: center; background: rgb(0 0 0 / .6); font-family: var(--font-display); font-size: clamp(2rem, 5vw, 4rem); line-height: 1.1; text-align: center; }
+  .for-touch { display: none; }
+  @media (hover: none) { .for-mouse { display: none; } .for-touch { display: inline; } }
+  @media (max-width: 639px) {
+    .opening-sound { padding: 0 .75rem; }
+    [data-opening-sound-text] { display: none; }
+  }
+  @media (min-width: 1024px) {
+    .opening { aspect-ratio: auto; height: calc(100svh - 8rem); min-height: 35rem; max-height: 57.5rem; max-width: 1680px; }
+    .opening-stage { border-radius: 2rem; }
+    .opening-controls { right: 1.5rem; bottom: 1.5rem; }
+  }
+
+  /* Opening: the film covers the screen and the page waits behind it. */
+  :global([data-intro]) { overflow: hidden; }
+  :global(:is([data-intro='loading'], [data-intro='play'], [data-intro='gate']) .island) { visibility: hidden; }
+  :global([data-intro]) .opening-stage { position: fixed; z-index: 60; border-radius: 0; }
+  :global([data-intro]) .opening-stage { cursor: pointer; }
+  :global([data-intro='gate']) .opening-gate { display: grid; }
+  :global([data-intro='gate']) .opening-controls { display: none; }
+  :global([data-intro='play']) .opening-controls { right: 1.5rem; bottom: max(1.5rem, env(safe-area-inset-bottom)); }
+</style>
+
 <script>
-  // Frame counter follows the horse's current pose.
-  document.querySelectorAll<HTMLElement>('[data-opening]').forEach((card) => {
-    const frame = card.querySelector<HTMLElement>('[data-frame]')!;
-    card.addEventListener('horse:pose', (e) => {
-      frame.textContent = `FR ${String((e as CustomEvent<number>).detail + 1).padStart(4, '0')}`;
-    });
-  });
+  import '../../scripts/opening';
 </script>

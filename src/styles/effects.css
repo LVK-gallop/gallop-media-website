@@ -11,7 +11,7 @@
 
   /* Liquid glass: tinted from the ink token, lit edge keyline, pointer-tracked specular, inner depth. */
   .glass {
-    position: relative; isolation: isolate; overflow: hidden; border-radius: 24px;
+    position: relative; isolation: isolate; overflow: hidden; border-radius: 1.5rem;
     background:
       linear-gradient(135deg, color-mix(in srgb, var(--ink) 15%, transparent), color-mix(in srgb, var(--ink) 3%, transparent) 48%, color-mix(in srgb, var(--ink) 9%, transparent));
     -webkit-backdrop-filter: blur(18px) saturate(180%) brightness(1.06);
@@ -38,9 +38,11 @@
   .stage .glass, .glass.on-dark {
     background: linear-gradient(135deg, color-mix(in srgb, var(--color-black) 66%, transparent), color-mix(in srgb, var(--color-black) 46%, transparent));
   }
-  /* A dark tile sitting straight on a light section would show through grey, so it is solid there. */
-  :root[data-tone='light'] .glass.on-dark:not(.stage .glass) {
-    background: linear-gradient(135deg, var(--color-black), var(--color-graphite));
+  /* A dark tile sitting straight on the page would show through grey on white, so it is solid there and thins to glass as the page darkens. */
+  .glass.on-dark:not(.stage .glass) {
+    background: linear-gradient(135deg,
+      color-mix(in srgb, var(--color-black) calc(100% - 34% * var(--dark)), transparent),
+      color-mix(in srgb, color-mix(in srgb, var(--color-black) 46%, transparent) calc(var(--dark) * 100%), var(--color-graphite)));
   }
   @media (min-width: 640px) {
     .film-controls {
@@ -55,6 +57,11 @@
     transition: opacity 300ms var(--ease-gallop);
   }
   .glass:hover .glow-fill, .glow-fill[data-on='true'] { opacity: 1; }
+
+  .figure { font-family: var(--font-sans); font-weight: 300; letter-spacing: -.07em; font-variant-numeric: lining-nums; }
+  /* Generated light (see scripts/light.ts). Fades in over the CSS glow once its first frame is drawn. */
+  .light { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 600ms var(--ease-gallop); }
+  .light[data-lit] { opacity: 1; }
 
   /* Stage: the approved maroon glow on black. Lives behind film, product and diagrams, never behind marks. */
   .stage {
@@ -85,7 +92,7 @@
   .swap { animation: swap 450ms var(--ease-gallop); }
   @keyframes swap { from { opacity: 0; transform: translateY(10px); } }
   .smooth { transition: transform 600ms var(--ease-gallop), left 600ms var(--ease-gallop), opacity 300ms var(--ease-gallop); }
-  .cue::after { content: ''; display: block; width: 1px; height: 40px; margin: 8px auto 0; background: linear-gradient(var(--ink), transparent); animation: cue 2s var(--ease-gallop) infinite; transform-origin: top; }
+  .cue::after { content: ''; display: block; width: 1px; height: 2.5rem; margin: .5rem auto 0; background: linear-gradient(var(--ink), transparent); animation: cue 2s var(--ease-gallop) infinite; transform-origin: top; }
   @keyframes cue { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
   /* Manifesto words: muted until lit by script; fully lit when JavaScript is unavailable. */
   .lit { color: var(--muted); transition: color 400ms var(--ease-gallop); }

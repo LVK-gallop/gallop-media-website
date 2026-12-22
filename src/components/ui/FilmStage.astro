@@ -19,7 +19,7 @@ const labelCls = 'font-label text-label font-medium uppercase tracking-[.08em]';
 ---
 
 <div class:list={['relative', className]} data-film data-name-film={name} data-autoplay={autoplay ? '' : undefined} data-has-video={hasVideo ? '' : undefined}>
-  <div data-film-stage data-name={slot.label} class:list={['stage relative grid place-items-center overflow-hidden rounded-[28px]', aspect, stageClass]}>
+  <div data-film-stage data-name={slot.label} class:list={['stage relative grid place-items-center overflow-hidden rounded-[1.75rem]', aspect, stageClass]}>
     {
       hasVideo ? (
         <video aria-label={name} class="absolute inset-0 size-full object-contain" muted loop playsinline preload="none" poster={slot.poster} src={slot.src}>

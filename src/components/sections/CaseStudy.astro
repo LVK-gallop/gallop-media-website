@@ -35,12 +35,12 @@ const missing = [project.hero, project.film, ...project.details].filter((d) => !
       ))
     }
   </nav>
-  <div data-morph class="stage relative flex h-[46svh] min-h-[300px] flex-col justify-between overflow-hidden rounded-[24px] p-5 sm:p-8">
+  <div data-morph class="stage relative flex h-[46svh] min-h-[18.75rem] flex-col justify-between overflow-hidden rounded-[1.5rem] p-5 sm:p-8">
     <div class="shade-b absolute inset-0">
       {project.hero.src ? <img src={project.hero.src} alt={project.hero.alt} loading="lazy" class="absolute inset-0 size-full object-cover" /> : <LightField scene={caseScenes[index]} seed={index + 1} />}
     </div>
     <p class="relative flex justify-between text-body-l"><span>{project.client}</span><span class="figure">{pad(index + 1)}</span></p>
-    <h3 id={`${id}-title`} class="head relative -ml-[.04em] text-[clamp(3.25rem,14vw,17rem)] leading-[.8]">{project.title}</h3>
+    <h3 id={`${id}-title`} class="head relative -ml-[.04em] text-[clamp(3.25rem,14vw*var(--k),17rem)] leading-[.8]">{project.title}</h3>
   </div>
 
   <div class:list={[grid, 'mt-8 items-start gap-y-8 lg:mt-12']}>
@@ -70,8 +70,8 @@ const missing = [project.hero, project.film, ...project.details].filter((d) => !
       </div>
       {
         tabs.map(([, text], i) => (
-          <div role="tabpanel" id={`${id}-panel-${i}`} aria-labelledby={`${id}-tab-${i}`} class="swap min-h-[120px] pt-6">
-            {text.startsWith('[') ? <Placeholder>{text}</Placeholder> : <p class="max-w-[36ch] font-display text-[clamp(1.5rem,2.6vw,2.75rem)] leading-[1.06]">{text}</p>}
+          <div role="tabpanel" id={`${id}-panel-${i}`} aria-labelledby={`${id}-tab-${i}`} class="swap min-h-[7.5rem] pt-6">
+            {text.startsWith('[') ? <Placeholder>{text}</Placeholder> : <p class="max-w-[36ch] font-display text-[clamp(1.5rem,2.6vw*var(--k),2.75rem)] leading-[1.06]">{text}</p>}
           </div>
         ))
       }
@@ -86,7 +86,7 @@ const missing = [project.hero, project.film, ...project.details].filter((d) => !
   {
     images.length > 0 && (
       <div class="mt-4 flex snap-x gap-4 overflow-x-auto">
-        {images.map((item) => <img src={item.src} alt={item.alt} loading="lazy" decoding="async" class="aspect-[4/5] w-[68%] shrink-0 snap-start rounded-[20px] object-cover md:w-[32%]" />)}
+        {images.map((item) => <img src={item.src} alt={item.alt} loading="lazy" decoding="async" class="aspect-[4/5] w-[68%] shrink-0 snap-start rounded-[1.25rem] object-cover md:w-[32%]" />)}
       </div>
     )
   }

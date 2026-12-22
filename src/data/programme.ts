@@ -2,6 +2,8 @@ import type { Stat } from './types';
 
 // Figma "Section 2" §4 (Where Gallop Media works). Copy as in the designer's code.
 export const programme = {
+  /** PENDING APPROVAL: not in Figma. */
+  headline: ['One team.', 'Seven parts.', 'One launch date.'],
   titleLead: 'Between a finished product',
   titleMuted: 'and the market waiting for it',
   moreLabel: 'The full brief', // designer-only
@@ -23,8 +25,6 @@ export const programmeStats: Stat[] = [
   { to: 1, caption: 'team carries the whole launch' },
 ];
 
-export const capabilityHeadings = { action: 'What Gallop Media does', outcome: 'What it means for you' };
-
 /** [What Gallop Media does, What it means for you]. Figma rows have no closing full stops. */
 export const capabilities: [action: string, outcome: string][] = [
   ['Sets the launch strategy: every claim checked against your test data, deployments and certifications, then one idea and a dated plan.', 'Nothing in the launch can be disproved by a reviewer, buyer or investor.'],
@@ -36,5 +36,5 @@ export const capabilities: [action: string, outcome: string][] = [
   ['Follows through to day 60, reporting views, placements, attendance, inbound interest and meetings.', 'You see what the launch produced, in numbers.'],
 ];
 
-/** Short wheel labels (designer-only, not in Figma). */
+/** Short names (designer-only, not in Figma). */
 export const capabilityNames = ['Strategy', 'Creative suite', 'Trust kit', 'Creators', 'Distribution', 'Events', 'Reporting'];
