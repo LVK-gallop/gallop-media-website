@@ -13,7 +13,7 @@ One host (`https://www.gogalloping.com`) and no trailing slash. `vercel.json` pe
 | `/blog` | yes | itself | CollectionPage |
 | `/blog/[slug]`, original or first home here | yes, with `lastmod` | itself | WebPage, BlogPosting, Person, BreadcrumbList |
 | `/blog/[slug]` with `canonicalUrl` | no | the original URL | same |
-| `/privacy` | yes | itself | WebPage |
+| `/privacy` | yes | itself (noindex and unlinked until `src/data/privacy.ts` and the email are filled in) | WebPage |
 | `/404` | no | none (always noindex) | none |
 
 `/blog`, its feed (`/blog/rss.xml`) and the Blog links are built only while at least one post is published. The talent pool form is a section of the home page (`/#talent-pool`), not a page.

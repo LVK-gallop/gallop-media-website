@@ -7,6 +7,9 @@
 //   - in `astro dev`, submissions are logged to the console and succeed, so the thank-you state can be checked;
 //   - in a production build, submissions fail with `not-configured` and nothing is stored or sent anywhere.
 
+import { links } from '../data/site';
+import { talentCopy } from '../data/talent';
+
 export interface TalentApplication {
   name: string;
   email: string;
@@ -25,6 +28,9 @@ export type TalentResult = { ok: true } | { ok: false; reason: 'not-configured' 
 
 /** False until a backend is wired up. The form shows a visible "not connected" tag while this is false. */
 export const talentConnected = false;
+
+/** The form is on the site only when it can save, the privacy policy is linked and the thank-you copy is written. */
+export const talentReady = Boolean(talentConnected && links.privacy) && !Object.values(talentCopy.thanks).some((t) => t.startsWith('['));
 
 /** Submits one application. Never throws; inspect `ok` and `reason`. */
 export async function submitTalentApplication(application: TalentApplication): Promise<TalentResult> {

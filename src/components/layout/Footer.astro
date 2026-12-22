@@ -1,5 +1,4 @@
 ---
-import Placeholder from '../ui/Placeholder.astro';
 import Tag from '../ui/Tag.astro';
 import Logo from '../ui/Logo.astro';
 import ContactRow from './ContactRow.astro';
@@ -14,20 +13,12 @@ const showBlog = await hasPosts();
   <div class:list={[grid, 'gap-y-12']}>
     <div class="col-span-4 md:col-span-5">
       <p class="max-w-[24ch] font-display text-display-m">{footer.profile}</p>
-      <div class="mt-4">
-        {
-          links.launchPrep ? (
-            <a class={textLink} href={links.launchPrep}>{footer.launchPrep}</a>
-          ) : (
-            <div class="py-2"><span>{footer.launchPrep}</span> <Placeholder>[LAUNCH PREP URL — INSERT]</Placeholder></div>
-          )
-        }
-      </div>
+      {links.launchPrep && <a class:list={[textLink, 'mt-4']} href={links.launchPrep}>{footer.launchPrep}</a>}
     </div>
     <div class="col-span-4 md:col-span-7 md:col-start-6">
-      <ContactRow name="Email" href={links.email ? `mailto:${links.email}` : ''} pending="[EMAIL ADDRESS — INSERT]" />
-      <ContactRow name="LinkedIn" href={links.linkedIn} pending="[LINKEDIN URL — INSERT]" />
-      <ContactRow name="X" href={links.x} pending="[X URL — INSERT]" />
+      <ContactRow name="Email" href={links.email ? `mailto:${links.email}` : ''} />
+      <ContactRow name="LinkedIn" href={links.linkedIn} />
+      <ContactRow name="X" href={links.x} />
       <div class="border-t border-rule"></div>
     </div>
   </div>
@@ -36,8 +27,8 @@ const showBlog = await hasPosts();
     <div class="flex flex-wrap items-center gap-x-6 gap-y-1">
       <a class={textLink} href={bookingPage}>{bookCta}</a>
       {showBlog && <a class={textLink} href="/blog">Blog</a>}
-      {links.privacy ? <a class={textLink} href={links.privacy}>Privacy policy</a> : <span>Privacy policy <Placeholder>[PRIVACY POLICY URL — INSERT]</Placeholder></span>}
-      {links.holdings ? <a class={textLink} href={links.holdings}>LVK Holdings</a> : <span>LVK Holdings <Placeholder>[LVK HOLDINGS URL — INSERT]</Placeholder></span>}
+      {links.privacy && <a class={textLink} href={links.privacy}>Privacy policy</a>}
+      {links.holdings && <a class={textLink} href={links.holdings}>LVK Holdings</a>}
       <nav aria-label="Ask AI" class="flex flex-wrap items-center gap-x-2">
         <Tag>Ask AI</Tag>
         <ul class="flex flex-wrap">

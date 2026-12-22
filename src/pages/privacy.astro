@@ -29,7 +29,7 @@ const sections: [id: string, title: string][] = [
 const title = Object.fromEntries(sections);
 ---
 
-<Layout tone="dark" title="Privacy policy · Gallop Media" description="What personal data Gallop Media collects through this website, why, who handles it and how to have it deleted.">
+<Layout tone="dark" noindex={!links.privacy} title="Privacy policy · Gallop Media" description="What personal data Gallop Media collects through this website, why, who handles it and how to have it deleted.">
   <div id="top" class="min-h-dvh overflow-x-clip">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-6 focus:top-4 focus:z-50 focus:bg-paper focus:px-4 focus:py-3 focus:text-black">Skip to content</a>
     <Header />

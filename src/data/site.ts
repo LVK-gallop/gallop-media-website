@@ -1,6 +1,8 @@
 // Site-wide copy and links. Copy is taken verbatim from the designer's code (code/src); see
 // docs in the PR for where it differs from Figma "Section 2". Replace links only with approved URLs.
 
+import { privacyComplete } from './privacy';
+
 /** Production origin. Set PUBLIC_SITE_URL in Vercel to override (no trailing slash). */
 export const SITE_URL = (import.meta.env.PUBLIC_SITE_URL || 'https://www.gogalloping.com').replace(/\/$/, '');
 
@@ -35,18 +37,21 @@ export const meta = {
   legalName: '',
 };
 
-/** Empty string = not yet supplied; components render the designer's placeholder instead. */
+/** Public contact email. Empty = not yet supplied. */
+const email = '';
+
+/** Empty string = not yet supplied; the footer leaves that item out until it is filled in. */
 export const links = {
   /** Calendly event (approved by the client). Used by the Book a call section and the contact thank-you state. */
   booking: 'https://calendly.com/lvk-gogalloping/book-a-call',
   launchPrep: '',
-  /** Our own page (src/pages/privacy.astro). PENDING APPROVAL (legal). */
-  privacy: '/privacy',
+  /** Our own page (src/pages/privacy.astro). PENDING APPROVAL (legal). Linked once its details and the email are filled in. */
+  privacy: privacyComplete && email ? '/privacy' : '',
   /** PENDING APPROVAL: LVK Holdings (legal entity not yet confirmed). */
   holdings: '',
   linkedIn: '',
   x: 'https://x.com/_Gallopmedia',
-  email: '',
+  email,
   /** The founder's Substack (approved: supplied by the client for the blog). */
   substack: 'https://substack.com/@lauweeekik',
 };
