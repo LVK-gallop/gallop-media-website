@@ -72,8 +72,8 @@ Suggestions only, built from existing site copy. **Not applied**; the client dec
 |---|---|---|
 | How much does a launch cost? | 65 | Cut "All fees and costs are billed in US dollars." (56) |
 | Who is it not for? | 34 | Add: "It is built for funded companies with a dated moment 8 to 16 weeks away." (48) |
-| How long does a launch take? | 36 | Add: "The strategy and the evidence are settled in the first two weeks, before anything is made." (51) |
-| Entering a new market from abroad? | 37 | Add: "We also meet those buyers in person at launch events and trade shows." (49) |
+| How long does a launch take? | 36 | Add: "The strategy and the evidence are settled in the first two weeks, before anything is made." (52) |
+| Entering a new market from abroad? | 37 | Add: "We also meet those buyers in person at launch events and trade shows." (50) |
 | Certification, filings or patents? | 28 | Add: "Every claim is checked against your test data, deployments and certifications." (39) |
 | Who owns the film and assets? | 11 | Add: "That covers the launch film and the creative for every channel, online and offline, including 30+ cutdowns and stills." (30). Short is fine for a yes/no question. |
 | What happens after launch day? | 35 | Add: "Event follow-up happens within 48 hours." (41) |
