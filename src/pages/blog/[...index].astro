@@ -7,7 +7,7 @@ import Footer from '../../components/layout/Footer.astro';
 import Tag from '../../components/ui/Tag.astro';
 import { blogCopy as copy } from '../../data/blog';
 import { links } from '../../data/site';
-import { formatDate, getPosts, hasPosts, readingTime, siteUrl } from '../../lib/blog';
+import { formatDate, getPosts, hasPosts, readingTime } from '../../lib/blog';
 import { grid, label, shell, textLink } from '../../lib/styles';
 
 export async function getStaticPaths() {
@@ -15,10 +15,9 @@ export async function getStaticPaths() {
 }
 
 const posts = await getPosts();
-const url = siteUrl('/blog/');
 ---
 
-<Layout title={copy.pageTitle} description={copy.pageDescription} canonical={url} url={url} tone="dark">
+<Layout title={copy.pageTitle} description={copy.pageDescription} pageType="CollectionPage" tone="dark">
   <link slot="head" rel="alternate" type="application/rss+xml" title={copy.pageTitle} href="/blog/rss.xml" />
   <div id="top" class="min-h-dvh overflow-x-clip">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-6 focus:top-4 focus:z-50 focus:bg-paper focus:px-4 focus:py-3 focus:text-black">Skip to content</a>
@@ -55,7 +54,7 @@ const url = siteUrl('/blog/');
                       </div>
                       <h2 class="mt-4 max-w-[28ch] font-display text-display-m text-balance">
                         <a
-                          href={`/blog/${post.id}/`}
+                          href={`/blog/${post.id}`}
                           class="rounded-sm decoration-muted underline-offset-4 after:absolute after:inset-0 after:content-[''] group-hover:underline focus-visible:outline-none"
                         >
                           {post.data.title}

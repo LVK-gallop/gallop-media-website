@@ -1,11 +1,40 @@
 // Site-wide copy and links. Copy is taken verbatim from the designer's code (code/src); see
 // docs in the PR for where it differs from Figma "Section 2". Replace links only with approved URLs.
 
+/** Production origin. Set PUBLIC_SITE_URL in Vercel to override (no trailing slash). */
+export const SITE_URL = (import.meta.env.PUBLIC_SITE_URL || 'https://www.gogalloping.com').replace(/\/$/, '');
+
+/**
+ * Search engines may index the site only when PUBLIC_ALLOW_INDEXING === "true" (Vercel Production, after the
+ * domain is live and the copy is signed off). Otherwise every page is noindex and robots.txt blocks crawlers.
+ */
+export const ALLOW_INDEXING = import.meta.env.PUBLIC_ALLOW_INDEXING === 'true';
+
+/** Absolute URL on the production origin, without a trailing slash (the home page keeps its "/"). Use it for every full URL. */
+export const absoluteUrl = (path = '/') => {
+  const url = new URL(path, SITE_URL + '/');
+  url.pathname = url.pathname.replace(/(.)\/+$/, '$1');
+  return url.href;
+};
+
 export const meta = {
+  name: 'Gallop Media',
   title: 'Gallop Media · Launches for consumer technology companies entering new markets',
   description:
     'Gallop Media runs launches for consumer technology, robotics and physical-AI companies: strategy, launch creative, virality, events and trade shows.',
-  url: 'https://gogalloping.com/',
+  url: SITE_URL + '/',
+  locale: 'en',
+  ogLocale: 'en_US',
+  /** Figma §1 label. */
+  positioning: 'The launch partner for consumer technology, robotics and physical AI',
+  /** Share image, 1200x630, in /public. PENDING: designer to supply; falls back to none until it exists. */
+  ogImage: '',
+  /** Square logo for Organization schema. */
+  logo: '/favicon.png',
+  /** X handle for twitter:site, e.g. '@gallopmedia'. PENDING. */
+  xHandle: '',
+  /** PENDING APPROVAL: legal entity name for Organization schema (footer shows "LVK Holdings"). */
+  legalName: '',
 };
 
 /** Empty string = not yet supplied; components render the designer's placeholder instead. */

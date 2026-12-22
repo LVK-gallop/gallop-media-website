@@ -163,6 +163,10 @@ chore: configure astro and tailwind
 docs: update project documentation
 ```
 
+## SEO, AEO and GEO
+
+Metadata, JSON-LD, `robots.txt`, `sitemap-index.xml` and `llms.txt` are generated at build time from the files in `src/data/`. Search indexing is **off** unless `PUBLIC_ALLOW_INDEXING=true` is set in Vercel Production. Guide, content rules and pre-launch checklist: [`docs/SEO.md`](docs/SEO.md).
+
 ## Deployment
 
 The website will be deployed through Vercel, connected to the client's GitHub repository.

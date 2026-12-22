@@ -1,5 +1,4 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { meta } from '../data/site';
 
 export type Post = CollectionEntry<'blog'>;
 
@@ -20,6 +19,3 @@ export function readingTime(body = ''): number {
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 export const formatDate = (d: Date) => dateFormat.format(d);
-
-/** Absolute URL on this site, from a root-relative path. */
-export const siteUrl = (path: string) => new URL(path, meta.url).href;
