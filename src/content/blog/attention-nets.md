@@ -1,11 +1,11 @@
 ---
 title: "Attention Nets: Why Traditional Marketing Funnels No Longer Reflect How People Buy"
+seoTitle: "Attention Nets"
 description: "For years, businesses have approached marketing through the lens of funnels. The logic behind the traditional funnel model was straightforward."
 pubDate: 2026-06-04T06:42:47.000Z
 author: laukik-kole
 heroImage: "../../assets/blog/attention-nets/cover.png"
 heroImageAlt: "Attention Nets: Why Traditional Marketing Funnels No Longer Reflect How People Buy"
-canonicalUrl: "https://www.linkedin.com/pulse/attention-nets-why-traditional-marketing-funnels-longer-q3t8e/"
 sourceUrl: "https://www.linkedin.com/pulse/attention-nets-why-traditional-marketing-funnels-longer-q3t8e/"
 sourceName: LinkedIn
 # Imported verbatim; signed off by the client for publication.

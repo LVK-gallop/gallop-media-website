@@ -1,5 +1,5 @@
 ---
-// One page per post. Imported posts keep their original URL as canonical, so search engines credit the source.
+// One page per post. A post with `canonicalUrl` credits that address in search; without it, this page is the original.
 import { getEntry, render } from 'astro:content';
 import { Image } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
@@ -7,7 +7,7 @@ import Header from '../../components/layout/Header.astro';
 import Footer from '../../components/layout/Footer.astro';
 import Tag from '../../components/ui/Tag.astro';
 import { blogCopy as copy } from '../../data/blog';
-import { bookCta, bookingPage } from '../../data/site';
+import { bookCta, bookingPage, meta } from '../../data/site';
 import { formatDate, getPosts, readingTime, type Post } from '../../lib/blog';
 import { blogPostingSchema, breadcrumbSchema, personSchema } from '../../lib/schema';
 import { button, label, shell, textLink } from '../../lib/styles';
@@ -40,7 +40,7 @@ const schema = [blogPostingSchema(path, data), personSchema(data.author.id, auth
 ---
 
 <Layout
-  title={`${data.title} · Gallop Media`}
+  title={`${data.seoTitle ?? data.title} · ${meta.name}`}
   description={data.description}
   canonical={data.canonicalUrl}
   image={data.heroImage && { src: data.heroImage.src, width: data.heroImage.width, height: data.heroImage.height, alt: data.heroImageAlt }}

@@ -19,6 +19,8 @@ const blog = defineCollection({
     z
       .object({
         title: z.string(),
+        /** Shorter title for the browser tab and search results. The page still shows `title`. */
+        seoTitle: z.string().optional(),
         description: z.string(),
         pubDate: z.coerce.date(),
         updatedDate: z.coerce.date().optional(),
