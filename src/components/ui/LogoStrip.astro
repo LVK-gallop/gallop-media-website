@@ -18,7 +18,7 @@ const COPIES = 4; // even: the loop moves by half of the track
         <ul aria-hidden={copy > 0 ? 'true' : undefined}>
           {logos.map(({ name, logo, height }) => (
             <li>
-              <img src={logo.src} width={logo.width} height={logo.height} alt={copy ? '' : name} decoding="async" style={`--h:${height}rem`} />
+              <img src={logo.src} width={logo.width} height={logo.height} alt={copy ? '' : name} loading="lazy" decoding="async" style={`--h:${height}rem`} />
             </li>
           ))}
         </ul>
