@@ -1,5 +1,6 @@
 ---
 title: "Unpolished Notes: Philosophy is necessary to build technology."
+seoTitle: "Philosophy is necessary to build technology"
 description: "002 — The frame for 2026."
 pubDate: 2026-01-05T12:30:06.132Z
 author: laukik-kole

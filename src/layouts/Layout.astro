@@ -5,37 +5,24 @@ import '@fontsource/abhaya-libre/400.css';
 import '@fontsource-variable/geist/wght.css';
 import '@fontsource-variable/geist-mono/wght.css';
 import '../styles/global.css';
+import SEO, { type Props as SeoProps } from '../components/seo/SEO.astro';
+import JsonLd from '../components/seo/JsonLd.astro';
 import { meta } from '../data/site';
+import { graph, organizationSchema, webPageSchema, websiteSchema, type Node } from '../lib/schema';
 
-interface Props {
-  title?: string;
-  description?: string;
-  /** Absolute canonical URL. Left out = no canonical tag (the existing pages' behaviour). */
-  canonical?: string;
-  /** Absolute URL of this page for og:url. Defaults to the site URL. */
-  url?: string;
-  ogType?: 'website' | 'article';
-  /** Absolute URL of the share image. */
-  image?: string;
-  /** Structured data, written as one application/ld+json script. */
-  jsonLd?: Record<string, unknown>;
+interface Props extends SeoProps {
+  /** schema.org type of the page itself. */
+  pageType?: 'WebPage' | 'ContactPage' | 'CollectionPage';
+  /** Extra JSON-LD nodes for this page (Service, FAQPage, BlogPosting...). Only for content visible on the page. */
+  schema?: Node[];
   /** The page tone before the first section reports in. */
   tone?: 'light' | 'dark';
 }
 
-const {
-  title = meta.title,
-  description = meta.description,
-  canonical,
-  url = meta.url,
-  ogType = 'website',
-  image,
-  jsonLd,
-  tone = 'light',
-} = Astro.props;
-// Indexing stays off unless explicitly enabled at build time (the copy still has unapproved claims and placeholders).
-// The SEO foundation patch will take this over.
-const allowIndexing = import.meta.env.PUBLIC_ALLOW_INDEXING === 'true';
+const { schema = [], pageType = 'WebPage', tone = 'light', ...seo } = Astro.props;
+const { title = meta.title, description = meta.description } = seo;
+// Pages kept out of search (404) have no address of their own to describe.
+const page = seo.noindex ? [] : [webPageSchema({ path: Astro.url.pathname, title, description, type: pageType })];
 ---
 
 <!doctype html>
@@ -43,18 +30,9 @@ const allowIndexing = import.meta.env.PUBLIC_ALLOW_INDEXING === 'true';
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    {!allowIndexing && <meta name="robots" content="noindex, nofollow" />}
-    {canonical && <link rel="canonical" href={canonical} />}
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:type" content={ogType} />
-    <meta property="og:url" content={url} />
-    {image && <meta property="og:image" content={image} />}
-    {image && <meta name="twitter:card" content="summary_large_image" />}
+    <SEO {...seo} />
     <slot name="head" />
-    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
+    <JsonLd data={graph(organizationSchema(), websiteSchema(), ...page, ...schema)} />
     <meta name="theme-color" content="#0A0A0A" />
     <link rel="icon" href="/favicon-32.png?v=3" type="image/png" sizes="32x32" />
     <link rel="icon" href="/favicon.png?v=3" type="image/png" sizes="96x96" />

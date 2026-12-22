@@ -1,18 +1,21 @@
 // Figma "Section 2" §8 (Questions). Questions are stored in Figma's sentence case; the page sets them in
 // capitals with CSS to match the designer's code. Answers are as in the designer's code.
-// NOTE: the SEO foundation patch also provides src/data/faq.ts; reconcile when it is applied.
-export type Faq = { question: string; answer: string };
+// This one array feeds the visible FAQ, the FAQPage JSON-LD (src/lib/schema.ts) and /llms.txt.
+/** `pending` = not signed off; kept on the page but left out of /llms.txt. */
+export type Faq = { question: string; answer: string; pending?: string };
 
 export const faqTitle = 'FAQ';
 
 export const faqs: Faq[] = [
   {
     question: 'How much does a launch with Gallop Media cost?',
+    pending: 'Free Launch Plan not signed off by the client.',
     answer:
       'The price depends on scope, and it is never a menu of packages. After your first call, Gallop Media sends a free one-page Launch Plan with a recommended scope and the full budget: our fee, the media budget and event production. All fees and costs are billed in US dollars. Media, creator and event production costs are billed at cost with a disclosed management fee.',
   },
   {
     question: 'Can we start smaller?',
+    pending: 'Free Launch Plan not signed off by the client.',
     answer:
       'Yes. Start with a free Launch Plan. Book a call, and within three business days you receive a one-page plan: whether your date works, who the launch must convince, the one idea it should be built on, the claims a reviewer is most likely to challenge, and a recommended scope with a full budget.',
   },
@@ -28,6 +31,7 @@ export const faqs: Faq[] = [
   },
   {
     question: 'How long does a launch take?',
+    pending: '"8 to 12 weeks" not signed off by the client.',
     answer:
       '8 to 12 weeks from kickoff to launch day, then reporting to day 60. Book a call 8 to 16 weeks before your milestone so the plan, the creative and the press briefings all have time.',
   },
@@ -38,6 +42,7 @@ export const faqs: Faq[] = [
   },
   {
     question: 'What do you guarantee?',
+    pending: 'Guarantees not signed off by the client.',
     // PENDING APPROVAL. Figma's answer begins "A base number of views in the markets you are entering, starting
     // at 150,000, ..."; the designer's code omits the views claim. Not resolved here.
     answer:

@@ -1,0 +1,63 @@
+---
+/**
+ * Everything search engines and link previews read in <head>: title, description, canonical, robots,
+ * Open Graph and X card. Rendered by Layout.astro on every page.
+ */
+import { ALLOW_INDEXING, absoluteUrl, meta } from '../../data/site';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  /** Full URL of the original, for a post first published on another site. Default: this page. */
+  canonical?: string;
+  /** Share image: a path on this site with its real size. Default: meta.ogImage (1200x630 in /public). */
+  image?: { src: string; width: number; height: number; alt?: string };
+  /** Set on blog posts: makes the page an Open Graph article. */
+  article?: { published: Date; modified?: Date; author: string };
+  /** Keep this page out of search for good (e.g. 404, thank-you). Also drops its canonical. */
+  noindex?: boolean;
+}
+
+const {
+  title = meta.title,
+  description = meta.description,
+  canonical,
+  image = meta.ogImage ? { src: meta.ogImage, width: 1200, height: 630 } : undefined,
+  article,
+  noindex = false,
+} = Astro.props;
+
+// Always the production domain, never a *.vercel.app preview.
+const url = absoluteUrl(Astro.url.pathname);
+const imageUrl = image && absoluteUrl(image.src);
+const robots = ALLOW_INDEXING && !noindex ? 'index, follow, max-image-preview:large, max-snippet:-1' : 'noindex, nofollow';
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+{!noindex && <link rel="canonical" href={canonical ?? url} />}
+<meta name="robots" content={robots} />
+
+<meta property="og:type" content={article ? 'article' : 'website'} />
+<meta property="og:site_name" content={meta.name} />
+<meta property="og:locale" content={meta.ogLocale} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+{!noindex && <meta property="og:url" content={url} />}
+{imageUrl && <meta property="og:image" content={imageUrl} />}
+{image && <meta property="og:image:width" content={String(image.width)} />}
+{image && <meta property="og:image:height" content={String(image.height)} />}
+{image?.alt && <meta property="og:image:alt" content={image.alt} />}
+{article && <meta property="article:published_time" content={article.published.toISOString()} />}
+{article?.modified && <meta property="article:modified_time" content={article.modified.toISOString()} />}
+{article && <meta property="article:author" content={article.author} />}
+
+<meta name="twitter:card" content={imageUrl ? 'summary_large_image' : 'summary'} />
+{meta.xHandle && <meta name="twitter:site" content={meta.xHandle} />}
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+{imageUrl && <meta name="twitter:image" content={imageUrl} />}
+{image?.alt && <meta name="twitter:image:alt" content={image.alt} />}
+
+<link rel="sitemap" href="/sitemap-index.xml" />
+<link rel="alternate" type="text/plain" href="/llms.txt" title="LLM summary" />

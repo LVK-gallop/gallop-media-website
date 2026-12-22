@@ -6,7 +6,8 @@
 export const bookingCopy = {
   /** Booking page (/contact). PENDING APPROVAL. */
   pageTitle: 'Book a call · Gallop Media',
-  pageDescription: 'Book a 30-minute working session on your launch with Gallop Media.',
+  pageDescription:
+    'Book a 30-minute working session on your launch date, audiences and claims with Gallop Media, the launch partner for consumer technology, robotics and physical AI.',
   pageLabel: 'Book a call',
   title: 'Start with a 30-minute working session on your launch',
   /** PENDING APPROVAL: free Launch Plan. */

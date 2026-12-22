@@ -58,11 +58,14 @@ import { button, display, grid, pad, shell } from '../../lib/styles';
           ))
         }
       </dl>
+      {/* Question and answer always visible: answer engines quote this block, and some AI tools skip folded text. */}
+      <div class="mt-12 max-w-[64ch]">
+        <h4 class="font-display text-display-m">{programme.question}</h4>
+        <p class="mt-3 text-muted">{programme.answer}</p>
+      </div>
       <More class="mt-8" label={programme.moreLabel} id="programme-brief">
-        <div class="space-y-4 pt-4 text-muted">
+        <div class="max-w-[64ch] space-y-4 pt-4 text-muted">
           {programme.body.map((p) => <p>{p}</p>)}
-          <h4 class="pt-4 font-display text-display-m text-ink">{programme.question}</h4>
-          <p>{programme.answer}</p>
         </div>
       </More>
     </div>

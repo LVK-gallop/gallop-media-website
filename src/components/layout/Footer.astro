@@ -3,7 +3,7 @@ import Placeholder from '../ui/Placeholder.astro';
 import Tag from '../ui/Tag.astro';
 import Logo from '../ui/Logo.astro';
 import ContactRow from './ContactRow.astro';
-import { askPlatforms, askQuestion, footer, links } from '../../data/site';
+import { askPlatforms, askQuestion, bookCta, bookingPage, footer, links } from '../../data/site';
 import { hasPosts } from '../../lib/blog';
 import { grid, shell, textLink } from '../../lib/styles';
 
@@ -34,6 +34,7 @@ const showBlog = await hasPosts();
   <div class="mt-16 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 text-body-s text-muted">
     <p>{footer.credit}</p>
     <div class="flex flex-wrap items-center gap-x-6 gap-y-1">
+      <a class={textLink} href={bookingPage}>{bookCta}</a>
       {showBlog && <a class={textLink} href="/blog">Blog</a>}
       {links.privacy ? <a class={textLink} href={links.privacy}>Privacy policy</a> : <span>Privacy policy <Placeholder>[PRIVACY POLICY URL — INSERT]</Placeholder></span>}
       {links.holdings ? <a class={textLink} href={links.holdings}>LVK Holdings</a> : <span>LVK Holdings <Placeholder>[LVK HOLDINGS URL — INSERT]</Placeholder></span>}

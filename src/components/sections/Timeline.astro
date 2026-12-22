@@ -62,7 +62,23 @@ const fade = 'linear-gradient(to right, transparent, black 32%)';
       drag = false,
       sweeping = false,
       stopped = false,
-      shown = 0;
+      shown = 0,
+      run = 0,
+      resume = 0;
+
+    // Open one phase card below the timeline (-1 closes them all).
+    const showCard = (active: number) => {
+      shown = active;
+      buttons.forEach((b, i) => {
+        const open = i === active;
+        b.setAttribute('aria-expanded', String(open));
+        const number = b.querySelector<HTMLElement>('[data-phase-number]')!;
+        number.classList.toggle('text-ink', open);
+        number.classList.toggle('text-muted', !open);
+        b.querySelector<HTMLElement>('[data-phase-icon]')!.classList.toggle('after:scale-y-0', open);
+        section.querySelector<HTMLElement>(`#phase-${i}`)!.dataset.open = String(open);
+      });
+    };
 
     const render = () => {
       const active = phaseAt(value);
@@ -77,20 +93,11 @@ const fade = 'linear-gradient(to right, transparent, black 32%)';
         s.classList.toggle('bg-ink/10', !on);
         s.classList.toggle('text-muted', !on);
       });
-      if (active === shown) return;
-      shown = active;
-      buttons.forEach((b, i) => {
-        const open = i === active;
-        b.setAttribute('aria-expanded', String(open));
-        const number = b.querySelector<HTMLElement>('[data-phase-number]')!;
-        number.classList.toggle('text-ink', open);
-        number.classList.toggle('text-muted', !open);
-        b.querySelector<HTMLElement>('[data-phase-icon]')!.classList.toggle('after:scale-y-0', open);
-        section.querySelector<HTMLElement>(`#phase-${i}`)!.dataset.open = String(open);
-      });
+      if (active !== shown) showCard(active);
     };
 
     const user = (v: number) => {
+      clearTimeout(resume);
       stopped = true;
       sweeping = false;
       value = clamp(v, 0, SPAN);
@@ -99,6 +106,26 @@ const fade = 'linear-gradient(to right, transparent, black 32%)';
     const at = (e: PointerEvent) => {
       const r = bar.getBoundingClientRect();
       return clamp((e.clientX - r.left) / r.width) * SPAN;
+    };
+
+    // One pass of the playhead across all four phases, opening each card in turn, then rest in Plan.
+    const sweep = () => {
+      stopped = false;
+      sweeping = true;
+      const id = ++run;
+      const start = performance.now();
+      const tick = (now: number) => {
+        if (stopped || id !== run) return;
+        const t = clamp((now - start) / 7500);
+        value = t * SPAN;
+        if (t < 1) requestAnimationFrame(tick);
+        else {
+          sweeping = false;
+          value = 1;
+        }
+        render();
+      };
+      requestAnimationFrame(tick);
     };
 
     bar.addEventListener('pointerdown', (e) => {
@@ -117,32 +144,19 @@ const fade = 'linear-gradient(to right, transparent, black 32%)';
         user(value + step);
       }
     });
-    buttons.forEach((b, i) => b.addEventListener('click', () => user(lanes[i].mid)));
+
+    // Clicking a card stops the sweep and opens that card. Clicking the open card again closes it
+    // and, once it has folded away, starts the sweep through the four phases again.
+    buttons.forEach((b, i) =>
+      b.addEventListener('click', () => {
+        if (sweeping || shown !== i) return user(lanes[i].mid);
+        clearTimeout(resume);
+        showCard(-1);
+        if (!prefersReducedMotion()) resume = window.setTimeout(sweep, 600);
+      }),
+    );
 
     // One sweep across the whole span the first time the timeline is seen.
-    if (!prefersReducedMotion()) {
-      onVisible(
-        root,
-        () => {
-          if (stopped) return;
-          sweeping = true;
-          const start = performance.now();
-          const tick = (now: number) => {
-            if (stopped) return;
-            const t = clamp((now - start) / 7500);
-            value = t * SPAN;
-            if (t < 1) requestAnimationFrame(tick);
-            else {
-              sweeping = false;
-              value = 1;
-            }
-            render();
-          };
-          requestAnimationFrame(tick);
-        },
-        0.4,
-        true,
-      );
-    }
+    if (!prefersReducedMotion()) onVisible(root, () => !stopped && sweep(), 0.4, true);
   });
 </script>
