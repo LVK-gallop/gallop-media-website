@@ -1,7 +1,7 @@
 ---
 import Placeholder from '../ui/Placeholder.astro';
 import Tag from '../ui/Tag.astro';
-import Wordmark from '../ui/Wordmark.astro';
+import Logo from '../ui/Logo.astro';
 import ContactRow from './ContactRow.astro';
 import { askPlatforms, askQuestion, footer, links } from '../../data/site';
 import { hasPosts } from '../../lib/blog';
@@ -58,5 +58,5 @@ const showBlog = await hasPosts();
       </nav>
     </div>
   </div>
-  <div class="mt-20 lg:mt-32"><Wordmark class="w-full" home={false} /></div>
+  <Logo class="mt-20 w-full lg:mt-28" />
 </footer>

@@ -1,0 +1,47 @@
+---
+// The site opens on black: the film, a quote under it and a way in. On the way in the black closes down into the hero card
+// (sections/Opening.astro) and the film is taken out of the page. The behaviour is in scripts/opening.ts; index.astro sets
+// <html data-intro> before the first paint. Without it (or without JavaScript) nothing here is shown or downloaded.
+import { opening } from '../../data/opening';
+import { asset } from '../../lib/styles';
+---
+
+<section data-intro-film aria-label="Opening film" class="intro on-dark">
+  <div class="stage" data-intro-stage>
+    <video aria-label={opening.filmName} src={asset('opening.mp4')} width="714" height="480" muted playsinline preload="none"></video>
+    <button type="button" data-intro-sound aria-label={opening.unmuteLabel} data-on-label={opening.muteLabel} data-off-label={opening.unmuteLabel} class="sound">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" fill="currentColor"></path>
+        <path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"></path>
+        <path class="cross" d="m16 9.5 5 5m0-5-5 5"></path>
+      </svg>
+    </button>
+  </div>
+  <figure>
+    <blockquote>{opening.quote.text}</blockquote>
+    <figcaption>{opening.quote.by}</figcaption>
+  </figure>
+  <button type="button" data-intro-enter class="enter">{opening.enter}</button>
+</section>
+
+<style>
+  .intro { display: none; }
+  :global([data-intro]) { overflow: hidden; }
+  :global([data-intro]) .intro {
+    position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(2rem, 7svh, 4.5rem);
+    padding: 1.5rem var(--site-margin) max(1.5rem, env(safe-area-inset-bottom)); background: var(--color-black); color: var(--color-paper); text-align: center;
+  }
+  .stage { position: relative; flex: none; width: min(100%, 42svh * 714 / 480); aspect-ratio: 714 / 480; overflow: hidden; border-radius: min(2.75rem, 5svh, 5.5vw); cursor: pointer; }
+  video { display: block; width: 100%; height: 100%; object-fit: cover; scale: 1.012; } /* hides the black line at the film's edge */
+  .sound { position: absolute; right: 1rem; bottom: 1rem; display: grid; width: 44px; height: 44px; place-items: center; border-radius: 999px; background: var(--color-paper); color: var(--color-black); cursor: pointer; }
+  .sound:hover, .enter:hover { background: #fff; }
+  .sound:not([data-sound='on']) .waves, .sound[data-sound='on'] .cross { display: none; }
+  blockquote { max-width: 60rem; text-wrap: balance; font-family: var(--font-display); font-size: clamp(1.625rem, 2.3vw, 2.5rem); line-height: 1.2; letter-spacing: -.01em; }
+  figcaption { margin-top: 1.25rem; color: var(--color-steel); font-size: max(14px, 1rem); }
+  .enter { flex: none; min-height: 3rem; border-radius: 999px; padding: 0 1.75rem; background: var(--color-paper); color: var(--color-black); font-size: max(15px, 1.0625rem); font-weight: 500; cursor: pointer; }
+  .enter:focus-visible, .sound:focus-visible { outline: 2px solid var(--color-paper); outline-offset: 3px; }
+</style>
+
+<script>
+  import '../../scripts/opening';
+</script>

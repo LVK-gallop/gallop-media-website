@@ -1,0 +1,146 @@
+---
+// Privacy policy and website terms. It describes what this site really does: update it when the talent form gets
+// its backend (src/lib/talent.ts), when analytics are added, or when another service starts handling data.
+// Details still to be supplied live in src/data/privacy.ts.
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import Placeholder from '../components/ui/Placeholder.astro';
+import { privacy } from '../data/privacy';
+import { links } from '../data/site';
+import { grid, shell, textLink } from '../lib/styles';
+import '../styles/blog.css';
+
+const sections: [id: string, title: string][] = [
+  ['who-we-are', 'Who we are'],
+  ['what-we-collect', 'What we collect, and why'],
+  ['who-handles-it', 'Who handles your data'],
+  ['other-countries', 'Data in other countries'],
+  ['cookies', 'Cookies and similar storage'],
+  ['how-long', 'How long we keep it'],
+  ['your-rights', 'Your rights'],
+  ['security', 'Security'],
+  ['children', 'Children'],
+  ['links', 'Links to other websites'],
+  ['terms', 'Website terms'],
+  ['complaints', 'Questions and complaints'],
+  ['changes', 'Changes'],
+];
+const title = Object.fromEntries(sections);
+---
+
+<Layout tone="dark" title="Privacy policy · Gallop Media" description="What personal data Gallop Media collects through this website, why, who handles it and how to have it deleted.">
+  <div id="top" class="min-h-dvh overflow-x-clip">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-6 focus:top-4 focus:z-50 focus:bg-paper focus:px-4 focus:py-3 focus:text-black">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <article data-tone="dark" aria-labelledby="privacy-title" class:list={[shell, grid, 'gap-y-12 pt-32 pb-24 lg:pt-40 lg:pb-32']}>
+        <header class="col-span-4 md:col-span-12">
+          <h1 id="privacy-title" class="max-w-[16ch] text-balance font-display text-display-l min-[1536px]:text-display-xl">Privacy policy and website terms</h1>
+          <p class="mt-6 text-muted">Last updated: {privacy.updated || <Placeholder>[DATE — INSERT]</Placeholder>}</p>
+        </header>
+
+        <nav aria-label="On this page" class="col-span-4 hidden lg:block">
+          <ol class="sticky top-28">
+            {sections.map(([id, name]) => <li><a class:list={[textLink, 'min-h-9 text-body-m text-muted no-underline hover:text-ink hover:underline']} href={`#${id}`}>{name}</a></li>)}
+          </ol>
+        </nav>
+
+        <div class="prose-post privacy col-span-4 md:col-span-12 lg:col-span-8">
+          <ul>
+            <li>We collect only what you choose to give us: when you book a call, join our talent pool or write to us.</li>
+            <li>We use it to run your call, match you with projects or answer you. Nothing else.</li>
+            <li>We don't sell your data, and we don't use advertising trackers.</li>
+            <li>A few companies handle data for us so the website, bookings and talent pool can work. <a href="#who-handles-it">We name them below.</a></li>
+            <li>You can ask to see, correct or delete your data <a href="#your-rights">at any time</a>.</li>
+          </ul>
+
+          <h2 id="who-we-are">{title['who-we-are']}</h2>
+          <p>This website, gogalloping.com, is run by {privacy.company || <Placeholder>[REGISTERED COMPANY NAME — INSERT]</Placeholder>}, trading as Gallop Media ("we"), at {privacy.address || <Placeholder>[REGISTERED ADDRESS — INSERT]</Placeholder>}. We are responsible for the personal data described here.</p>
+
+          <h2 id="what-we-collect">{title['what-we-collect']}</h2>
+          <h3>When you book a call</h3>
+          <p>Your name, your email address, the time you choose and anything else you enter in the booking form. We use it to arrange and prepare for the call, and to send you the Launch Plan afterwards. Our legal ground is taking steps you asked for before a possible contract, and our legitimate interest in replying to business enquiries.</p>
+          <h3>When you join the talent pool</h3>
+          <p>Your name, email address, country, city, phone number, daily rate and portfolio link. We also keep the wording you agreed to, the page you sent it from, and the date and time. We use it to consider you for freelance work and to contact you when a project fits. Our legal ground is your consent, which you can withdraw at any time.</p>
+          <h3>When you write to us</h3>
+          <p>Your contact details and your message, so that we can answer. Our legal ground is our legitimate interest in replying to you.</p>
+          <h3>When you visit the website</h3>
+          <p>Our hosting company processes basic technical data, such as your IP address and browser type, to deliver the pages and keep them secure. Our legal ground is our legitimate interest in running a safe website.</p>
+          <p>Please don't send us sensitive information, such as health or payment details. We don't need it.</p>
+
+          <h2 id="who-handles-it">{title['who-handles-it']}</h2>
+          <p>We don't sell or rent personal data, and we don't share it for advertising. We use these companies to provide the website and our services:</p>
+          <dl>
+            <div><dt>Calendly</dt><dd>Shows our calendar and takes bookings</dd></div>
+            <div><dt>Airtable</dt><dd>Stores talent pool applications</dd></div>
+            <div><dt>Vercel</dt><dd>Hosts the website</dd></div>
+            <div><dt>{privacy.emailProvider || <Placeholder>[EMAIL PROVIDER — INSERT]</Placeholder>}</dt><dd>Handles our email</dd></div>
+          </dl>
+          <p>If a client project may suit you, we ask you before passing your talent pool details to that client. We may also disclose data where the law requires it.</p>
+
+          <h2 id="other-countries">{title['other-countries']}</h2>
+          <p>These companies may process data outside your country, including in the United States. Where the law requires it, we rely on approved safeguards for these transfers, such as standard contractual clauses.</p>
+
+          <h2 id="cookies">{title.cookies}</h2>
+          <ul>
+            <li>We don't use advertising or analytics cookies.</li>
+            <li>The home page leaves a small note in your browser that you have seen the opening film, so it doesn't play again. It holds no personal data and disappears when you close the tab.</li>
+            <li>The booking page loads Calendly's calendar, and Calendly may set its own cookies there. Its own privacy notice explains them.</li>
+          </ul>
+
+          <h2 id="how-long">{title['how-long']}</h2>
+          <ul>
+            <li>Call bookings and messages: up to {privacy.keepEnquiries || <Placeholder>[PERIOD — INSERT]</Placeholder>} after our last contact, unless you become a client.</li>
+            <li>Talent pool details: up to {privacy.keepTalent || <Placeholder>[PERIOD — INSERT]</Placeholder>} after you join or last update them, or until you ask us to remove them.</li>
+            <li>Client records: as long as contracts, tax and accounting law require.</li>
+          </ul>
+          <p>After that, we delete the data.</p>
+
+          <h2 id="your-rights">{title['your-rights']}</h2>
+          <p>Depending on where you live, laws such as the GDPR (EU and UK), India's Digital Personal Data Protection Act, the CCPA (California), PIPEDA (Canada) or Australia's Privacy Act may give you specific rights. Wherever you live, you can ask us to:</p>
+          <ul>
+            <li>tell you what data we hold about you and give you a copy</li>
+            <li>correct anything that is wrong or out of date</li>
+            <li>delete your data</li>
+            <li>stop using it, or limit how we use it</li>
+            <li>withdraw consent you gave earlier; this doesn't affect what we did before</li>
+          </ul>
+          <p>Write to {links.email ? <a href={`mailto:${links.email}`}>{links.email}</a> : <Placeholder>[EMAIL ADDRESS — INSERT]</Placeholder>}. We reply within {privacy.replyWithin || <Placeholder>[PERIOD — INSERT]</Placeholder>}. It is free, and we won't treat you differently for asking. We may need to check that it is really you.</p>
+          <p>We don't make decisions about you by automated means alone.</p>
+
+          <h2 id="security">{title.security}</h2>
+          <p>The website uses an encrypted connection (HTTPS). Only people at Gallop Media who need your data for their work can see it. No system is perfectly secure, but if a breach puts you at risk, we will tell you and the authorities as the law requires.</p>
+
+          <h2 id="children">{title.children}</h2>
+          <p>This website is for businesses and working professionals aged 18 and over. We don't knowingly collect data from children. If you think a child has sent us data, write to us and we will delete it.</p>
+
+          <h2 id="links">{title.links}</h2>
+          <p>We link to other websites, such as Behance, X, Substack and AI assistants. Their own privacy policies apply once you leave our site.</p>
+
+          <h2 id="terms">{title.terms}</h2>
+          <p><strong>Our content.</strong> The text, design and branding on this site belong to Gallop Media, unless stated otherwise. Client names, logos and products belong to their owners. Please don't copy or reuse any of it without permission.</p>
+          <p><strong>Fair use of the site.</strong> Please don't try to break into the site, disrupt it or collect its content automatically in a way that harms it.</p>
+          <p><strong>Information only.</strong> The site describes our work in general terms. It isn't an offer or a contract; the terms of a project are agreed in writing.</p>
+          <p><strong>Availability.</strong> We try to keep the site accurate and online, but can't promise that it always will be.</p>
+          <p><strong>Law.</strong> These terms are governed by the law of {privacy.law || <Placeholder>[COUNTRY OR STATE — INSERT]</Placeholder>}.</p>
+
+          <h2 id="complaints">{title.complaints}</h2>
+          <p>Contact for privacy and grievances: {privacy.contact || <Placeholder>[NAME OR ROLE — INSERT]</Placeholder>}, {links.email ? <a href={`mailto:${links.email}`}>{links.email}</a> : <Placeholder>[EMAIL ADDRESS — INSERT]</Placeholder>}.</p>
+          <p>If you aren't satisfied with our answer, you can complain to the data protection authority where you live.</p>
+
+          <h2 id="changes">{title.changes}</h2>
+          <p>If we change this policy, we post the new version here with a new date. If a change affects data we already hold in an important way, we tell you directly.</p>
+        </div>
+      </article>
+    </main>
+    <Footer />
+  </div>
+</Layout>
+
+<style>
+  .privacy h2 { scroll-margin-top: 6rem; }
+  .privacy dl { border-top: 1px solid var(--rule); }
+  .privacy dl > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1.5rem; border-bottom: 1px solid var(--rule); padding-block: 0.875rem; }
+  .privacy dd { color: var(--muted); }
+</style>

@@ -6,7 +6,8 @@ import nyfter from '../assets/clients/nyfter.svg';
 import oneplus from '../assets/clients/oneplus.svg';
 import rexing from '../assets/clients/rexing.svg';
 import theodent from '../assets/clients/theodent.svg';
-import type { ClientLogo, FilmSlot, Stat } from './types';
+import { asset } from '../lib/styles';
+import type { ClientLogo, FilmSlot } from './types';
 
 // Figma "Section 2" §2 (Promise) and §3 (Quick proof). Copy as in the designer's code.
 export const hero = {
@@ -16,26 +17,15 @@ export const hero = {
   cta: 'Book a call',
   /** PENDING APPROVAL: free Launch Plan. Figma ends this line with "→"; the designer's code does not. */
   ctaNote: 'Get your free Launch Plan in three business days',
-  quotesPlaceholder: '[APPROVED FILM QUOTES AND SPEAKERS — INSERT]',
-  disclaimer: 'Quotes are from public interviews; no affiliation implied.',
-  filmName: 'Launch film',
+  filmName: 'showreel',
 };
 
+/** The team's 2024 showreel (made as BrokenEdge Studios), opening and closing on the Gallop horse. PENDING APPROVAL: it shows client brands; confirm permission for each before launch. */
 export const heroFilm: FilmSlot = {
-  label: '[HERO VIDEO PLACEHOLDER — REPLACE WITH APPROVED GALLLOP FILM]',
-  duration: '[VIDEO LENGTH PLACEHOLDER]',
+  src: asset('showreel.mp4'),
+  poster: asset('showreel.jpg'),
+  label: 'Showreel',
 };
-
-export const filmQuotes: { quote: string; speaker: string }[] = [];
-
-/**
- * Designer-only stat captions (not in Figma). PENDING APPROVAL: "8 to 12" weeks (vs 8) and the "550+" network.
- */
-export const heroStats: Stat[] = [
-  { prefix: '8 to ', to: 12, caption: 'weeks, kickoff to launch day' },
-  { to: 550, suffix: '+', caption: 'vetted artists in the network' },
-  { prefix: 'Day ', to: 60, caption: 'reporting runs to' },
-];
 
 export const proof = {
   lead: "Gallop Media's team has made launch work for ePropulsion, OnePlus, NYFTER and Limelight Vision.",

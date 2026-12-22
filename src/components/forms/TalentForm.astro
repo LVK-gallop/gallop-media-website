@@ -68,7 +68,7 @@ const pending = (text: string) => text.startsWith('[');
           required
           aria-required="true"
           aria-describedby="talent-consent-error"
-          class="mt-1 size-5 shrink-0 cursor-pointer accent-bright-maroon aria-[invalid=true]:outline aria-[invalid=true]:outline-2 aria-[invalid=true]:outline-bright-maroon"
+          class="mt-1 size-5 shrink-0 cursor-pointer accent-bright-maroon [color-scheme:dark] aria-[invalid=true]:outline aria-[invalid=true]:outline-2 aria-[invalid=true]:outline-bright-maroon"
         />
         <label for="talent-consent" class="text-body-m">
           {copy.consent} <span aria-hidden="true">*</span>
@@ -77,7 +77,7 @@ const pending = (text: string) => text.startsWith('[');
       <p class="pl-8 text-body-s text-muted">
         {
           links.privacy ? (
-            <a class={textLink} href={links.privacy}>Read the {copy.privacyLabel}</a>
+            <a class={textLink} href={links.privacy} target="_blank">Read the {copy.privacyLabel} (opens in a new tab)</a>
           ) : (
             <Placeholder>{copy.privacyPending}</Placeholder>
           )

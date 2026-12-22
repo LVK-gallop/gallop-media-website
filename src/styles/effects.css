@@ -44,13 +44,6 @@
       color-mix(in srgb, var(--color-black) calc(100% - 34% * var(--dark)), transparent),
       color-mix(in srgb, color-mix(in srgb, var(--color-black) 46%, transparent) calc(var(--dark) * 100%), var(--color-graphite)));
   }
-  @media (min-width: 640px) {
-    .film-controls {
-      --ground: var(--color-black); --ink: var(--color-paper); --muted: var(--color-steel);
-      --rule: color-mix(in srgb, var(--color-steel) 28%, var(--color-black)); color: var(--ink);
-    }
-    .film-controls .glass { background: linear-gradient(135deg, color-mix(in srgb, var(--color-black) 66%, transparent), color-mix(in srgb, var(--color-black) 46%, transparent)); }
-  }
   .glow-fill {
     position: absolute; inset: 0; z-index: -1; opacity: 0; pointer-events: none;
     background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--color-bright-maroon) 60%, transparent), transparent 70%);
@@ -70,16 +63,6 @@
       var(--color-black);
     transition: --sx 600ms var(--ease-gallop), --sy 600ms var(--ease-gallop);
   }
-  /* Reeded glass overlay: vertical flutes that blur and bend what sits behind them. */
-  .flute {
-    position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit;
-    background: repeating-linear-gradient(90deg,
-      color-mix(in srgb, var(--color-white) 16%, transparent) 0, transparent 2px, transparent 7px,
-      color-mix(in srgb, var(--color-black) 38%, transparent) 17px, color-mix(in srgb, var(--color-black) 8%, transparent) 22px);
-    background-size: 22px 100%;
-    -webkit-backdrop-filter: blur(2.5px) saturate(135%); backdrop-filter: blur(2.5px) saturate(135%);
-  }
-
   /* Reveal: content is hidden only once JavaScript has marked <html class="js">, so it never disappears without JS. */
   .rv { transition: opacity 300ms var(--ease-gallop), transform 600ms var(--ease-gallop); }
   :root.js .rv:not([data-seen='true']) { opacity: 0; transform: translateY(20px); }
@@ -92,8 +75,6 @@
   .swap { animation: swap 450ms var(--ease-gallop); }
   @keyframes swap { from { opacity: 0; transform: translateY(10px); } }
   .smooth { transition: transform 600ms var(--ease-gallop), left 600ms var(--ease-gallop), opacity 300ms var(--ease-gallop); }
-  .cue::after { content: ''; display: block; width: 1px; height: 2.5rem; margin: .5rem auto 0; background: linear-gradient(var(--ink), transparent); animation: cue 2s var(--ease-gallop) infinite; transform-origin: top; }
-  @keyframes cue { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
   /* Manifesto words: muted until lit by script; fully lit when JavaScript is unavailable. */
   .lit { color: var(--muted); transition: color 400ms var(--ease-gallop); }
   :root:not(.js) .lit { color: var(--ink); }

@@ -1,0 +1,164 @@
+---
+// Gallop's horse at full gallop, drawn in numbers with its earlier strides trailing behind as fading echoes.
+// Drawn on a canvas at the screen's own resolution so every number stays sharp.
+// Dispatches a `horse:pose` event (detail = pose index) so the Opening frame counter can follow it.
+interface Props {
+  class?: string;
+}
+const { class: className = '' } = Astro.props;
+---
+
+<div data-running-horse class={className}>
+  <canvas role="img" aria-label="Gallop's running horse, drawn in numbers" class="absolute inset-0 size-full"></canvas>
+</div>
+
+<script>
+  import { prefersReducedMotion } from '../../scripts/motion';
+  import posesUrl from './poses.png?url'; // six poses side by side: red = body, green = far-side legs and mane
+
+  const FONT = '"Geist Mono Variable"';
+  const FPS = 6;
+  const POSES = 6;
+  const COLS = 120; // characters across and down one pose
+  const ROWS = 69;
+  const CELL = 15 / 8.6; // height of one character cell against its width
+  const ECHOES = 4;
+  const ECHO_SHIFT = 9; // characters each echo falls behind the one before it
+  const EDGE = ':';
+  const MID = '24573';
+  const CORE = '0689';
+
+  type Pose = { near: boolean[]; far: boolean[]; depth: Float32Array };
+
+  // Repeatable randomness, so a number changes only when the pose does.
+  const hash = (a: number, b = 0, c = 0) => {
+    let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  };
+  const pick = (from: string, random: number) => from[Math.floor(random * from.length)];
+
+  // Brightness to colour: background, wine, crimson, pink-red.
+  const STOPS: [number, number[]][] = [[0, [9, 9, 9]], [0.3, [46, 15, 24]], [0.65, [120, 36, 58]], [1, [195, 53, 87]], [1.4, [255, 118, 146]]];
+  const shade = (v: number) => {
+    const k = Math.max(1, STOPS.findIndex(([at]) => v <= at));
+    const [from, a] = STOPS[k - 1];
+    const [to, b] = STOPS[k];
+    return `rgb(${a.map((x, j) => Math.round(x + ((b[j] - x) * (v - from)) / (to - from))).join(',')})`;
+  };
+
+  // How far each character sits inside the body: the outline is drawn with colons, the middle with the fullest digits.
+  function depthOf(inside: boolean[]) {
+    const diagonal = Math.hypot(1, CELL);
+    const d = Float32Array.from(inside, (on) => (on ? 1e4 : 0));
+    const at = (c: number, r: number) => (c < 0 || r < 0 || c >= COLS || r >= ROWS ? 0 : d[r * COLS + c]);
+    const relax = (c: number, r: number, s: number) => {
+      const i = r * COLS + c;
+      if (d[i]) d[i] = Math.min(d[i], at(c - s, r) + 1, at(c, r - s) + CELL, at(c - s, r - s) + diagonal, at(c + s, r - s) + diagonal);
+    };
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) relax(c, r, 1);
+    for (let r = ROWS - 1; r >= 0; r--) for (let c = COLS - 1; c >= 0; c--) relax(c, r, -1);
+    return d;
+  }
+
+  async function loadPoses(): Promise<Pose[]> {
+    const img = new Image();
+    img.src = posesUrl;
+    await img.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = img.width;
+    canvas.height = img.height;
+    const ctx = canvas.getContext('2d')!;
+    ctx.drawImage(img, 0, 0);
+    const { data } = ctx.getImageData(0, 0, img.width, img.height);
+    const side = img.height;
+    return Array.from({ length: POSES }, (_, p) => {
+      const sample = (channel: number) =>
+        Array.from({ length: COLS * ROWS }, (_, i) => {
+          const x = Math.min(side - 1, Math.floor((((i % COLS) + 0.5) * 8.6 * side) / 1024));
+          const y = Math.min(side - 1, Math.floor(((Math.floor(i / COLS) + 0.5) * 15 * side) / 1024));
+          return data[(y * img.width + x + p * side) * 4 + channel] > 127;
+        });
+      const near = sample(0);
+      return { near, far: sample(1), depth: depthOf(near) };
+    });
+  }
+
+  function mount(host: HTMLElement, poses: Pose[]) {
+    const canvas = host.querySelector('canvas')!;
+    const ctx = canvas.getContext('2d')!;
+    let step = 1;
+    let visible = true;
+
+    // The space the horse takes up over all poses, so it keeps its place while it runs.
+    const used = poses.flatMap(({ near, far }) => near.flatMap((on, i) => (on || far[i] ? [i] : [])));
+    const cols = used.map((i) => i % COLS);
+    const rows = used.map((i) => Math.floor(i / COLS));
+    const [left, right] = [cols.reduce((a, b) => Math.min(a, b)), cols.reduce((a, b) => Math.max(a, b)) + 1];
+    const [top, bottom] = [rows.reduce((a, b) => Math.min(a, b)), rows.reduce((a, b) => Math.max(a, b)) + 1];
+
+    const draw = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const W = host.clientWidth;
+      const H = host.clientHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.scale(dpr, dpr);
+      ctx.textBaseline = 'top';
+      const upright = H > W * 0.9; // phones and upright tablets: the horse runs above the headline, not beside it
+      const pad = upright ? 16 : Math.min(W * 0.065, Math.max(W * 0.035, W * 0.14 - 96)); // beside the headline: the same inset as .hero-line in Opening.astro
+      // The echoes may run off the card on narrow screens; beside the headline they have to fit too.
+      const across = right - left + (upright ? 0 : ECHOES * ECHO_SHIFT);
+      const cell = Math.min((H * 0.6) / ((bottom - top) * CELL), (W * (upright ? 0.84 : 0.61)) / across);
+      const x = W - pad - right * cell;
+      const y = (upright ? H * 0.16 : (H - (bottom - top) * cell * CELL) / 2) - top * cell * CELL;
+      ctx.font = `600 100px ${FONT}, monospace`;
+      ctx.font = `600 ${(cell * 100) / ctx.measureText('0').width}px ${FONT}, monospace`;
+
+      // Later strides cover earlier ones, one character per cell.
+      const cells = new Map<number, [string, number]>();
+      const WIDE = COLS + ECHOES * ECHO_SHIFT;
+      const put = (i: number, shift: number, char: string, v: number) =>
+        cells.set(Math.floor(i / COLS) * WIDE + (i % COLS) + ECHOES * ECHO_SHIFT - shift, [char, v]);
+      for (let k = ECHOES; k >= 1; k--) {
+        const { near, far } = poses[(step - k + POSES * ECHOES) % POSES];
+        near.forEach((on, i) => {
+          if (!(on || far[i]) || hash(i, k, step) > 0.9 - k * 0.12) return;
+          put(i, k * ECHO_SHIFT, k < 2 ? pick(MID, hash(i, k)) : k < 3 ? EDGE : '.', (0.72 - k * 0.13) * (on ? 1 : 0.55));
+        });
+      }
+      const { near, far, depth } = poses[step % POSES];
+      near.forEach((on, i) => {
+        if (on) put(i, 0, depth[i] < 1.5 ? EDGE : pick(depth[i] < 3.2 ? MID : CORE, hash(i, step % POSES, 11)), 1.02);
+        else if (far[i]) put(i, 0, pick(MID, hash(i, step % POSES, 11)), 0.38);
+      });
+
+      const byShade = new Map<number, [string, number][]>();
+      cells.forEach(([char, v], at) => {
+        if (!byShade.has(v)) byShade.set(v, []);
+        byShade.get(v)!.push([char, at]);
+      });
+      byShade.forEach((chars, v) => {
+        ctx.fillStyle = shade(v);
+        for (const [char, at] of chars) ctx.fillText(char, x + ((at % WIDE) - ECHOES * ECHO_SHIFT) * cell, y + Math.floor(at / WIDE) * cell * CELL);
+      });
+    };
+    const run = (t: number) => {
+      requestAnimationFrame(run);
+      const next = Math.floor(t / (1000 / FPS));
+      if (!visible || next === step) return;
+      step = next;
+      draw();
+      host.dispatchEvent(new CustomEvent('horse:pose', { detail: step % POSES, bubbles: true }));
+    };
+
+    new ResizeObserver(draw).observe(host);
+    if (prefersReducedMotion()) return;
+    new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(host);
+    requestAnimationFrame(run);
+  }
+
+  const hosts = document.querySelectorAll<HTMLElement>('[data-running-horse]');
+  if (hosts.length)
+    Promise.all([loadPoses(), document.fonts.load(`600 20px ${FONT}`).catch(() => [])]).then(([poses]) => hosts.forEach((host) => mount(host, poses)));
+</script>

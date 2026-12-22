@@ -5,20 +5,21 @@ import LightField from '../ui/LightField.astro';
 import Reveal from '../ui/Reveal.astro';
 import CaseStudy from './CaseStudy.astro';
 import { caseScenes, caseStudies, work } from '../../data/case-studies';
-import { display, grid, pad, shell } from '../../lib/styles';
+import { display, pad, shell } from '../../lib/styles';
 ---
 
 <section id="work" data-tone="dark" data-work tabindex="-1" aria-labelledby="work-title" class="py-16 lg:py-20">
-  <div class:list={[shell, grid, 'items-end gap-y-5']}>
-    <Reveal as="h2" id="work-title" class:list={[display, 'col-span-4 max-w-[18ch] md:col-span-12 lg:col-span-7']}><Accent text={work.title} accent="worked on?" /></Reveal>
-    <p class="col-span-4 text-body-m text-muted md:col-span-12 lg:col-span-5">{work.answer}</p>
+  {/* Same three columns and gap as the posters, so the text starts on the third poster's edge. */}
+  <div class:list={[shell, 'grid gap-x-3 gap-y-5 lg:grid-cols-3 lg:[align-items:last_baseline]']}>
+    <Reveal as="h2" id="work-title" class:list={[display, 'max-w-[28ch] text-balance lg:col-span-2']}><Accent text={work.title} accent="worked on?" /></Reveal>
+    <p class="max-w-[60ch] text-pretty text-body-m text-muted">{work.answer}</p>
   </div>
   <div data-posters class:list={[shell, 'posters mt-10']}>
     {
       caseStudies.map((c, i) => (
         <a href={`#${c.slug}`} data-sheet-open={c.slug} data-morph aria-haspopup="dialog" class="poster stage">
           <span class="shade-b absolute inset-0">
-            {c.hero.src ? <img src={c.hero.src} alt={c.hero.alt} loading="lazy" class="absolute inset-0 size-full object-cover" /> : <LightField scene={caseScenes[i]} seed={i + 1} />}
+            {c.poster.src ? <img src={c.poster.src} alt={c.poster.alt} style={{ objectPosition: c.poster.position }} loading="lazy" class="absolute inset-0 size-full object-cover" /> : <LightField scene={caseScenes[i]} seed={i + 1} />}
           </span>
           <span class="relative flex justify-between text-body-m"><span>{c.client}</span><span class="figure">{pad(i + 1)}</span></span>
           <span class="relative">

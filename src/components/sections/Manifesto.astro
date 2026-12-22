@@ -1,16 +1,18 @@
 ---
 // Words light up from muted to ink as the paragraph scrolls through the viewport.
 import { manifesto } from '../../data/opening';
-import { shell } from '../../lib/styles';
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
 
 const words = manifesto.split(' ');
 ---
 
-<section data-tone="light" aria-label="Manifesto" class:list={[shell, 'py-28 lg:py-44']}>
-  <p data-manifesto class="max-w-[73.75rem] text-pretty font-abhaya text-display-m md:text-display-l">
-    {words.map((w) => <span class="lit">{w}{' '}</span>)}
-  </p>
-</section>
+<p data-manifesto class:list={['text-pretty font-abhaya text-[1.625rem] leading-[1.3]', className]}>
+  {words.map((w) => <span class="lit">{w}{' '}</span>)}
+</p>
 
 <script>
   import { clamp, prefersReducedMotion } from '../../scripts/motion';
@@ -27,7 +29,7 @@ const words = manifesto.split(' ');
     const update = () => {
       frame = 0;
       const r = el.getBoundingClientRect();
-      light(Math.round(clamp((innerHeight * 0.8 - r.top) / (r.height + innerHeight * 0.05)) * words.length));
+      light(Math.round(clamp((innerHeight * 0.95 - r.top) / (r.height + innerHeight * 0.05)) * words.length));
     };
     update();
     addEventListener('scroll', () => {

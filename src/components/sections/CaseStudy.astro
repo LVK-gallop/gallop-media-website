@@ -1,10 +1,9 @@
 ---
 // One case study as a full-screen sheet, opened from its poster in Work.astro.
-// Media that has not been supplied is listed as plain text instead of taking up space.
+// Media that has not been supplied is left out.
 import AssetMark from '../ui/AssetMark.astro';
 import FilmStage from '../ui/FilmStage.astro';
 import LightField from '../ui/LightField.astro';
-import Placeholder from '../ui/Placeholder.astro';
 import Sheet from '../ui/Sheet.astro';
 import Tag from '../ui/Tag.astro';
 import { caseScenes, caseStudies, work, type CaseStudy } from '../../data/case-studies';
@@ -15,14 +14,14 @@ interface Props {
   index: number;
 }
 const { project, index } = Astro.props;
+const banner = project.banner;
 const tabs: [string, string][] = [
-  [work.tabs[0], project.problem ?? work.problemPlaceholder],
-  [work.tabs[1], project.decision ?? work.decisionPlaceholder],
+  [work.tabs[0], project.problem],
+  [work.tabs[1], project.decision],
   [work.tabs[2], project.delivered],
 ];
 const id = project.slug;
 const images = project.details.filter((d) => d.src);
-const missing = [project.hero, project.film, ...project.details].filter((d) => !d.src);
 ---
 
 <Sheet id={id} labelledby={`${id}-title`}>
@@ -37,7 +36,7 @@ const missing = [project.hero, project.film, ...project.details].filter((d) => !
   </nav>
   <div data-morph class="stage relative flex h-[46svh] min-h-[18.75rem] flex-col justify-between overflow-hidden rounded-[1.5rem] p-5 sm:p-8">
     <div class="shade-b absolute inset-0">
-      {project.hero.src ? <img src={project.hero.src} alt={project.hero.alt} loading="lazy" class="absolute inset-0 size-full object-cover" /> : <LightField scene={caseScenes[index]} seed={index + 1} />}
+      {banner.src ? <img src={banner.src} alt={banner.alt} style={{ objectPosition: banner.position }} loading="lazy" class="absolute inset-0 size-full object-cover" /> : <LightField scene={caseScenes[index]} seed={index + 1} />}
     </div>
     <p class="relative flex justify-between text-body-l"><span>{project.client}</span><span class="figure">{pad(index + 1)}</span></p>
     <h3 id={`${id}-title`} class="head relative -ml-[.04em] text-[clamp(3.25rem,14vw*var(--k),17rem)] leading-[.8]">{project.title}</h3>
@@ -46,7 +45,6 @@ const missing = [project.hero, project.film, ...project.details].filter((d) => !
   <div class:list={[grid, 'mt-8 items-start gap-y-8 lg:mt-12']}>
     <div class="col-span-4 md:col-span-5">
       <p class="text-balance text-display-m tracking-[-.035em]">{project.description}</p>
-      {project.product && <p class="mt-3"><Placeholder>{project.product}</Placeholder></p>}
       {
         project.recognition && (
           <div class="mt-5">
@@ -71,30 +69,27 @@ const missing = [project.hero, project.film, ...project.details].filter((d) => !
       {
         tabs.map(([, text], i) => (
           <div role="tabpanel" id={`${id}-panel-${i}`} aria-labelledby={`${id}-tab-${i}`} class="swap min-h-[7.5rem] pt-6">
-            {text.startsWith('[') ? <Placeholder>{text}</Placeholder> : <p class="max-w-[36ch] font-display text-[clamp(1.5rem,2.6vw*var(--k),2.75rem)] leading-[1.06]">{text}</p>}
+            <p class="max-w-[36ch] font-display text-[clamp(1.5rem,2.6vw*var(--k),2.75rem)] leading-[1.06]">{text}</p>
           </div>
         ))
       }
-      <div class="mt-8 border-t border-rule pt-4">
-        <Tag class="text-muted">{work.footageLabels}</Tag>
-        <p class="mt-1">{project.footageLabel.startsWith('[') ? <Placeholder>{project.footageLabel}</Placeholder> : project.footageLabel}</p>
-      </div>
+      {
+        project.footageLabel && (
+          <div class="mt-8 border-t border-rule pt-4">
+            <Tag class="text-muted">{work.footageLabels}</Tag>
+            <p class="mt-1">{project.footageLabel}</p>
+          </div>
+        )
+      }
     </div>
   </div>
 
-  {project.film.src && <FilmStage class="mt-10" film={project.film} name={`${project.title} launch film`} />}
+  {project.film?.src && <FilmStage class="mt-10" film={project.film} name={`${project.title} launch film`} />}
   {
     images.length > 0 && (
       <div class="mt-4 flex snap-x gap-4 overflow-x-auto">
         {images.map((item) => <img src={item.src} alt={item.alt} loading="lazy" decoding="async" class="aspect-[4/5] w-[68%] shrink-0 snap-start rounded-[1.25rem] object-cover md:w-[32%]" />)}
       </div>
-    )
-  }
-  {
-    missing.length > 0 && (
-      <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-1 border-t border-rule pt-4">
-        {missing.map((m) => <li><Placeholder>{m.label}</Placeholder></li>)}
-      </ul>
     )
   }
 </Sheet>

@@ -13,11 +13,12 @@ export const links = {
   /** Calendly event (approved by the client). Used by the Book a call section and the contact thank-you state. */
   booking: 'https://calendly.com/lvk-gogalloping/book-a-call',
   launchPrep: '',
-  privacy: '',
+  /** Our own page (src/pages/privacy.astro). PENDING APPROVAL (legal). */
+  privacy: '/privacy',
   /** PENDING APPROVAL: LVK Holdings (legal entity not yet confirmed). */
   holdings: '',
   linkedIn: '',
-  x: '',
+  x: 'https://x.com/_Gallopmedia',
   email: '',
   /** The founder's Substack (approved: supplied by the client for the blog). */
   substack: 'https://substack.com/@lauweeekik',

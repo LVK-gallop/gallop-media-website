@@ -1,125 +1,72 @@
 ---
-// Film player: video when a source exists, otherwise a stage placeholder that behaves like a player
-// (running timecode and progress line). Slots: "top-left", "bottom-left", default (content after the stage).
+// Film player: the film alone on its stage, with a play and a sound button in the corner.
+// It starts by itself (muted) only on large screens; phones and reduced motion wait for a press.
 import type { FilmSlot } from '../../data/types';
-import FrameMarks from './FrameMarks.astro';
-import GlassControl from './GlassControl.astro';
 
 interface Props {
   film: FilmSlot;
   name: string;
   autoplay?: boolean;
   class?: string;
-  stageClass?: string;
-  aspect?: string;
 }
-const { film: slot, name, autoplay = false, class: className = '', stageClass = '', aspect = 'aspect-[4/3] sm:aspect-video' } = Astro.props;
-const hasVideo = Boolean(slot.src);
-const labelCls = 'font-label text-label font-medium uppercase tracking-[.08em]';
+const { film, name, autoplay = false, class: className = '' } = Astro.props;
+const control = 'grid size-11 cursor-pointer place-items-center rounded-full bg-paper text-black transition-colors duration-150 ease-gallop hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-paper';
+const icon = { viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.75, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' } as const;
 ---
 
-<div class:list={['relative', className]} data-film data-name-film={name} data-autoplay={autoplay ? '' : undefined} data-has-video={hasVideo ? '' : undefined}>
-  <div data-film-stage data-name={slot.label} class:list={['stage relative grid place-items-center overflow-hidden rounded-[1.75rem]', aspect, stageClass]}>
-    {
-      hasVideo ? (
-        <video aria-label={name} class="absolute inset-0 size-full object-contain" muted loop playsinline preload="none" poster={slot.poster} src={slot.src}>
-          {slot.captions && <track kind="captions" src={slot.captions} srclang="en" label="English" default />}
-        </video>
-      ) : (
-        <p class:list={['relative z-[1] max-w-[36ch] break-words px-6 text-center text-paper', labelCls]}>{slot.label}</p>
-      )
-    }
-    <div class="flute" aria-hidden="true"></div>
-    <FrameMarks />
-    {
-      !hasVideo && (
-        <span aria-hidden="true" class="absolute inset-x-0 bottom-0 z-[1] h-px bg-white/20">
-          <span data-film-progress class="block h-full origin-left bg-paper" style="transform:scaleX(0)" />
-        </span>
-      )
-    }
-    <div class="absolute left-4 top-4 z-10 flex max-w-[calc(100%-2rem)] flex-wrap items-center gap-2 sm:left-8 sm:top-8">
-      <span class:list={['glass glass-pill px-4 py-3 text-ink', labelCls]}
-        >{name}{!hasVideo && <> <span data-film-timecode class="hidden tabular-nums text-muted sm:inline">00:00:00:00</span></>}</span
-      >
-      <slot name="top-left" />
-    </div>
-    {Astro.slots.has('bottom-left') && <div class="absolute bottom-4 left-4 z-10 sm:bottom-8 sm:left-8"><slot name="bottom-left" /></div>}
+<div class:list={['relative aspect-video overflow-hidden rounded-[1.25rem] sm:rounded-[1.75rem]', className]} data-film={name} data-autoplay={autoplay ? '' : undefined}>
+  <video aria-label={name} class="absolute inset-0 size-full object-cover" muted loop playsinline preload="none" poster={film.poster} src={film.src}>
+    {film.captions && <track kind="captions" src={film.captions} srclang="en" label="English" default />}
+  </video>
+  <div class="absolute bottom-3 right-3 flex gap-2 sm:bottom-6 sm:right-6">
+    <button type="button" class:list={['film-play', control]} aria-label={`Play ${name}`} data-film-play>
+      <svg {...icon}>
+        <path class="when-off" d="M8 5.5v13l10.5-6.5L8 5.5Z" fill="currentColor"></path>
+        <path class="when-on" d="M9 6v12M15 6v12" stroke-width="2.5"></path>
+      </svg>
+    </button>
+    <button type="button" class:list={['film-sound', control]} aria-label="Turn sound on" data-film-sound>
+      <svg {...icon}>
+        <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" fill="currentColor"></path>
+        <path class="when-on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"></path>
+        <path class="when-off" d="m16 9.5 5 5m0-5-5 5"></path>
+      </svg>
+    </button>
   </div>
-  <div class="film-controls z-20 mt-3 flex flex-wrap gap-2 sm:absolute sm:right-8 sm:top-8 sm:mt-0">
-    <GlassControl label={`Play ${name}`} data-film-play>&gt; Play reel</GlassControl>
-    <GlassControl label="Turn sound on" pressed={false} disabled={!hasVideo} data-film-sound>Sound off</GlassControl>
-    <GlassControl label="Captions" pressed={true} disabled={!hasVideo} data-film-cc>CC</GlassControl>
-  </div>
-  <slot />
 </div>
+
+<style>
+  button:not([data-on]) .when-on, button[data-on] .when-off { display: none; }
+</style>
 
 <script>
   import { onVisible, prefersReducedMotion } from '../../scripts/motion';
 
-  const timecode = (frames: number) => {
-    const f = frames % 24,
-      s = Math.floor(frames / 24) % 60,
-      m = Math.floor(frames / 1440) % 60,
-      h = Math.floor(frames / 86400);
-    return [h, m, s, f].map((n) => String(n).padStart(2, '0')).join(':');
-  };
-
   document.querySelectorAll<HTMLElement>('[data-film]').forEach((root) => {
-    const name = root.dataset.nameFilm ?? '';
-    const hasVideo = root.hasAttribute('data-has-video');
-    const stage = root.querySelector<HTMLElement>('[data-film-stage]')!;
-    const video = root.querySelector('video');
+    const name = root.dataset.film ?? '';
+    const video = root.querySelector('video')!;
     const play = root.querySelector<HTMLButtonElement>('[data-film-play]')!;
     const sound = root.querySelector<HTMLButtonElement>('[data-film-sound]')!;
-    const cc = root.querySelector<HTMLButtonElement>('[data-film-cc]')!;
-    const progress = root.querySelector<HTMLElement>('[data-film-progress]');
-    const tc = root.querySelector<HTMLElement>('[data-film-timecode]');
-
-    let playing = false,
-      visible = false,
-      muted = true,
-      captions = true,
-      frame = 0,
-      timer = 0;
+    let playing = root.hasAttribute('data-autoplay') && !prefersReducedMotion() && matchMedia('(min-width: 1024px)').matches;
+    let visible = false;
 
     const render = () => {
-      play.textContent = playing ? '|| Pause reel' : '> Play reel';
+      play.toggleAttribute('data-on', playing);
       play.setAttribute('aria-label', `${playing ? 'Pause' : 'Play'} ${name}`);
-      if (video) {
-        if (playing && visible) video.play().catch(() => ((playing = false), render()));
-        else video.pause();
-      }
-      clearInterval(timer);
-      if (!hasVideo && playing && visible) {
-        timer = window.setInterval(() => {
-          frame++;
-          if (tc) tc.textContent = timecode(frame);
-          if (progress) progress.style.transform = `scaleX(${(frame % 288) / 288})`;
-        }, 1000 / 24);
-      }
+      if (!playing || !visible) return video.pause();
+      video.play().catch((error: DOMException) => {
+        if (error.name === 'AbortError') return; // paused again before it could start, for example by scrolling past
+        playing = false;
+        render();
+      });
     };
 
     play.addEventListener('click', () => ((playing = !playing), render()));
     sound.addEventListener('click', () => {
-      muted = !muted;
-      if (video) video.muted = muted;
-      sound.textContent = muted ? 'Sound off' : 'Sound on';
-      sound.setAttribute('aria-label', muted ? 'Turn sound on' : 'Turn sound off');
-      sound.setAttribute('aria-pressed', String(!muted));
+      video.muted = !video.muted;
+      sound.toggleAttribute('data-on', !video.muted);
+      sound.setAttribute('aria-label', video.muted ? 'Turn sound on' : 'Turn sound off');
     });
-    cc.addEventListener('click', () => {
-      captions = !captions;
-      const track = video?.textTracks[0];
-      if (track) track.mode = captions ? 'showing' : 'hidden';
-      cc.setAttribute('aria-pressed', String(captions));
-    });
-    onVisible(stage, (v) => ((visible = v), render()), 0.25);
-
-    // No autoplay on mobile or under reduced motion; playback is always opt-in there.
-    if (root.hasAttribute('data-autoplay') && !prefersReducedMotion() && matchMedia('(min-width: 1024px)').matches) {
-      playing = true;
-      render();
-    }
+    onVisible(root, (v) => ((visible = v), render()), 0.25);
   });
 </script>

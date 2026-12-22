@@ -1,13 +1,16 @@
-// Opening film and manifesto. The film replaced the Figma "Section 2" §1 label card.
+// Opening film, hero card (Figma "Section 2" §1) and the manifesto, which sits beside the talent pool form.
 /** PENDING APPROVAL: the film is Steve Jobs Archive footage (1996). Confirm the rights to use it, and his name and likeness, before launch. */
 export const opening = {
+  /** The last line of the film itself (Pixar interview, November 1996). */
+  quote: { text: '“No amount of technology can turn a bad story into a good story.”', by: 'Steve Jobs, 1996' },
   filmName: 'Steve Jobs on the art of storytelling, 1996',
-  startClick: 'Click to play with sound',
-  startTap: 'Tap to play with sound',
-  soundOn: 'Sound on',
-  soundOff: 'Sound off',
+  enter: 'Enter the website',
   muteLabel: 'Turn sound off',
   unmuteLabel: 'Turn sound on',
+  /** The hero card. */
+  label: 'The launch partner for consumer technology, robotics and physical AI',
+  // Decorative frame readout (designer-only, not in Figma).
+  fps: '6 FPS',
 };
 
 export const manifesto =

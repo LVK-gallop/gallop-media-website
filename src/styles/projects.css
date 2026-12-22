@@ -37,6 +37,7 @@
   :root:not(.js) .sheet-close { display: none; }
   .sheet-bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-inline: calc(var(--site-margin) * -1); padding: 0.875rem var(--site-margin); background: var(--color-black); }
   .sheet-close { flex-shrink: 0; min-height: 2.75rem; border-radius: 0.625rem; padding: 0 1.125rem; font-size: max(14px, 0.9375rem); font-weight: 500; cursor: pointer; }
+  .sheet-tab:focus-visible { outline-offset: -2px; } /* the bar scrolls, so an outer ring would be cut off */
   .sheet-tab { display: flex; min-height: 2.75rem; align-items: center; padding: 0 clamp(0.4375rem, 1vw, 0.75rem); white-space: nowrap; color: var(--muted); transition: color 150ms var(--ease-gallop); }
   .sheet-tab:first-child { padding-left: 0; }
   .sheet-tab:hover, .sheet-tab[aria-current] { color: var(--ink); }

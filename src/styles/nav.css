@@ -34,6 +34,8 @@
     .island { --edge: 0.5rem; right: 0.5rem; left: 0.5rem; grid-template-columns: 1fr auto; padding: 0.25rem 0.5rem 0.25rem 1.25rem; translate: none; }
     .island-cta, .island-glow { display: none; }
     .island-toggle { padding: 0 0.75rem; }
+    /* Narrow phones: the longest section name still has to fit beside the logo. */
+    @media (max-width: 379px) { .island { padding-left: 0.875rem; column-gap: 0.5rem; } .island > a > span { width: 7rem; } .island-toggle { padding: 0 0.5rem; font-size: 0.9375rem; } }
     .island-nav { display: grid; grid-area: 2 / 1 / auto / -1; border-radius: 0; }
     .island-list { width: auto; min-height: 0; flex-direction: column; overflow: hidden; }
     .island-list a { height: 3.75rem; padding: 0; border-top: 1px solid var(--rule); border-radius: 0; font-size: 1.375rem; letter-spacing: -.025em; }

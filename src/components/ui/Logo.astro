@@ -1,0 +1,16 @@
+---
+// The full logo on one line: the number horse, then the wordmark. Fills the width it is given.
+// horse.webp is rendered from the brand's "Horse (centred on visual weight).svg" (4 MB of outlines).
+import horse from '../../assets/logo/horse.webp';
+import wordmark from '../../assets/logo/wordmark.svg';
+
+interface Props {
+  class?: string;
+}
+const { class: className = '' } = Astro.props;
+---
+
+<div role="img" aria-label="Gallop Media" class:list={['flex items-center gap-[3%]', className]}>
+  <img src={horse.src} width={horse.width} height={horse.height} alt="" loading="lazy" decoding="async" class="h-auto w-[21%] shrink-0" />
+  <img src={wordmark.src} width="312" height="36" alt="" loading="lazy" class="h-auto min-w-0 flex-1" />
+</div>

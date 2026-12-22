@@ -1,7 +1,8 @@
 import type { ImageMetadata } from 'astro';
 
-export type ImageSlot = { src?: string; alt: string; label: string };
-export type FilmSlot = { src?: string; poster?: string; captions?: string; label: string; duration?: string };
+/** `position`: which part stays in view when the image is cropped (CSS object-position). */
+export type ImageSlot = { src?: string; alt: string; label: string; position?: string };
+export type FilmSlot = { src?: string; poster?: string; captions?: string; label: string };
 export type Stat = { prefix?: string; to: number; suffix?: string; caption: string };
 
 export interface ClientLogo {

@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
 import Opening from '../components/sections/Opening.astro';
-import Manifesto from '../components/sections/Manifesto.astro';
+import OpeningFilm from '../components/sections/OpeningFilm.astro';
 import Hero from '../components/sections/Hero.astro';
 import QuickProof from '../components/sections/QuickProof.astro';
 import Programme from '../components/sections/Programme.astro';
@@ -16,27 +16,33 @@ import TalentPool from '../components/sections/TalentPool.astro';
 
 <Layout>
   <Fragment slot="head">
-    {/* Opens on the full-screen film on every fresh visit and reload. Section links, coming back from another page of the
-        site, and reduced motion go straight to the page.
+    {/* Opens on the film and quote, once per visit (until the tab is closed). Section links, coming back from another page
+        of the site, and reduced motion go straight to the page.
         The timer frees the page if the film's script never loads. */}
     <script is:inline>
       (() => {
         const root = document.documentElement;
         const internal = document.referrer && new URL(document.referrer).origin === location.origin;
         const how = performance.getEntriesByType('navigation')[0]?.type;
-        const returning = how === 'back_forward' || (internal && how !== 'reload');
+        let seen = false;
+        try {
+          seen = !!sessionStorage.getItem('opening-seen');
+        } catch {}
+        const returning = seen || how === 'back_forward' || (internal && how !== 'reload');
         if ((location.hash && location.hash !== '#top') || returning || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         root.dataset.intro = 'loading';
-        setTimeout(() => root.dataset.intro === 'loading' && root.removeAttribute('data-intro'), 6000);
+        setTimeout(() => {
+          if (root.dataset.intro === 'loading') root.removeAttribute('data-intro');
+        }, 6000);
       })();
     </script>
   </Fragment>
+  <OpeningFilm />
   <div id="top" class="min-h-dvh overflow-x-clip">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-6 focus:top-4 focus:z-50 focus:bg-paper focus:px-4 focus:py-3 focus:text-black">Skip to content</a>
     <Header />
     <main id="main" tabindex="-1">
       <Opening />
-      <Manifesto />
       <Hero />
       <QuickProof />
       <Programme />
