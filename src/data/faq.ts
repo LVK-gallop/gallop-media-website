@@ -9,11 +9,13 @@ export const faqTitle = 'FAQ';
 export const faqs: Faq[] = [
   {
     question: 'How much does a launch with Gallop Media cost?',
+    pending: 'Free Launch Plan not signed off by the client.',
     answer:
       'The price depends on scope, and it is never a menu of packages. After your first call, Gallop Media sends a free one-page Launch Plan with a recommended scope and the full budget: our fee, the media budget and event production. All fees and costs are billed in US dollars. Media, creator and event production costs are billed at cost with a disclosed management fee.',
   },
   {
     question: 'Can we start smaller?',
+    pending: 'Free Launch Plan not signed off by the client.',
     answer:
       'Yes. Start with a free Launch Plan. Book a call, and within three business days you receive a one-page plan: whether your date works, who the launch must convince, the one idea it should be built on, the claims a reviewer is most likely to challenge, and a recommended scope with a full budget.',
   },
@@ -29,6 +31,7 @@ export const faqs: Faq[] = [
   },
   {
     question: 'How long does a launch take?',
+    pending: '"8 to 12 weeks" not signed off by the client.',
     answer:
       '8 to 12 weeks from kickoff to launch day, then reporting to day 60. Book a call 8 to 16 weeks before your milestone so the plan, the creative and the press briefings all have time.',
   },
