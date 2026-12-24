@@ -4,7 +4,8 @@
 // applications and old records can share one Airtable table. Columns left out on purpose:
 //   filled in by the form:  department (from the role), utc_offset (from the browser), applied_on
 //   for the team only:      status, screening_score, needs_review, review_reason, past_projects
-// Required and optional marks are suggestions until the client confirms the question list: change `required` here.
+//   not asked:              available_from, current_occupation, primary_tools (not on the client's list of questions)
+// The questions, and which are required, are the client's confirmed list. `city` is a new column in the talent table.
 
 import { links, meta } from './site';
 
@@ -31,7 +32,6 @@ export const talentCopy = {
     linkedin: 'Enter a link to your LinkedIn profile, like https://www.linkedin.com/in/yourname',
     rate: 'Enter your day rate in euros, as a whole number from 10 to 3000.',
     pickOne: 'Choose at least one.',
-    date: 'Choose today or a later date.',
     consent: 'Please tick this box so we can store your details.',
     network: 'We could not send your details. Check your connection and try again.',
     server: 'Something went wrong on our side. Please try again, or email us.',
@@ -57,21 +57,19 @@ export const rolesByDepartment: Record<string, string[]> = {
   Admin: ['General Project Manager', 'Virtual Assistant'],
 };
 export const departmentOf = (role: string) => Object.keys(rolesByDepartment).find((d) => rolesByDepartment[d].includes(role)) ?? '';
-/** People in these departments often have no portfolio, so the link is optional for them. */
-export const noPortfolioDepartments = ['Marketing', 'Sales', 'Finance', 'Admin'];
 
-/** The most common tools in the existing list. Anything else goes in "Other tools". */
+/** The most common tools in the existing list. "Other" is there because the question is required. */
 export const tools = [
   'Adobe Creative Suite', 'After Effects', 'Arnold', 'Asana', 'Blender', 'Canva', 'CapCut', 'ChatGPT', 'Cinema 4D', 'DaVinci Resolve', 'Figma',
   'Final Cut Pro', 'Google Workspace', 'Houdini', 'HubSpot', 'Illustrator', 'InDesign', 'Lightroom', 'Maya', 'Microsoft Office', 'Notion', 'Nuke',
-  'Octane', 'Photoshop', 'Premiere Pro', 'Redshift', 'Salesforce', 'Slack', 'Substance Painter', 'Trello', 'Unreal Engine', 'ZBrush',
+  'Octane', 'Photoshop', 'Premiere Pro', 'Redshift', 'Salesforce', 'Slack', 'Substance Painter', 'Trello', 'Unreal Engine', 'ZBrush', 'Other',
 ];
 
 export interface TalentField {
   /** Column in the talent table. */
   name: string;
   label: string;
-  type: 'text' | 'email' | 'tel' | 'url' | 'number' | 'date' | 'textarea' | 'country' | 'role' | 'roles' | 'tools';
+  type: 'text' | 'email' | 'tel' | 'url' | 'number' | 'textarea' | 'country' | 'role' | 'roles' | 'tools';
   required?: boolean;
   autocomplete?: string;
   placeholder?: string;
@@ -82,18 +80,15 @@ export interface TalentField {
 export const talentFields: TalentField[] = [
   { name: 'name', label: 'Name', type: 'text', required: true, autocomplete: 'name' },
   { name: 'email', label: 'Email', type: 'email', required: true, autocomplete: 'email' },
-  { name: 'phone', label: 'Phone', type: 'tel', required: true, autocomplete: 'tel', placeholder: '+44 …', maxlength: 40 },
   { name: 'country', label: 'Country', type: 'country', required: true, autocomplete: 'country-name' },
-  { name: 'primary_role', label: 'Main role', type: 'role', required: true },
-  { name: 'current_occupation', label: 'Current occupation', type: 'text', autocomplete: 'organization-title' },
-  { name: 'secondary_roles', label: 'Other roles you can do', type: 'roles', wide: true },
-  { name: 'tools', label: 'Tools', type: 'tools', required: true, wide: true },
-  { name: 'primary_tools', label: 'Other tools', type: 'text', wide: true, maxlength: 500 },
-  { name: 'niche_skills', label: 'Specialist skills', type: 'textarea', wide: true, maxlength: 1500 },
-  { name: 'day_rate_eur', label: 'Day rate (EUR)', type: 'number', required: true },
-  { name: 'available_from', label: 'Available from', type: 'date', required: true },
-  // Required for creative roles only: the form switches it off for noPortfolioDepartments.
+  { name: 'city', label: 'City', type: 'text', required: true, autocomplete: 'address-level2' },
+  { name: 'phone', label: 'Phone', type: 'tel', autocomplete: 'tel', placeholder: '+44 …', maxlength: 40 },
+  { name: 'day_rate_eur', label: 'Day rate in EUR', type: 'number', required: true },
   { name: 'portfolio_url', label: 'Portfolio link', type: 'url', required: true, placeholder: 'https://', maxlength: 500, wide: true },
-  { name: 'linkedin_url', label: 'LinkedIn profile', type: 'url', placeholder: 'https://www.linkedin.com/in/', maxlength: 500, wide: true },
-  { name: 'applicant_note', label: 'Anything else you would like to tell us', type: 'textarea', wide: true, maxlength: 2000 },
+  { name: 'primary_role', label: 'Main role', type: 'role', required: true, wide: true },
+  { name: 'secondary_roles', label: 'Other roles', type: 'roles', wide: true },
+  { name: 'tools', label: 'Tools you use', type: 'tools', required: true, wide: true },
+  { name: 'linkedin_url', label: 'LinkedIn link', type: 'url', placeholder: 'https://www.linkedin.com/in/', maxlength: 500, wide: true },
+  { name: 'niche_skills', label: 'Niche skills', type: 'textarea', wide: true, maxlength: 1500 },
+  { name: 'applicant_note', label: 'Anything else you’d like to tell us', type: 'textarea', wide: true, maxlength: 2000 },
 ];

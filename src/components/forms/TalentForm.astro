@@ -38,7 +38,7 @@ const pending = (text: string) => text.startsWith('[');
             ) : (
               <label for={id} class={label}>
                 {f.label}
-                <span aria-hidden="true" data-required-mark hidden={!f.required}> *</span>
+                {f.required && <span aria-hidden="true"> *</span>}
               </label>
             )}
             {options ? (
@@ -141,7 +141,7 @@ const pending = (text: string) => text.startsWith('[');
 </div>
 
 <script>
-  import { dayRate, departmentOf, noPortfolioDepartments, talentCopy as copy } from '../../data/talent';
+  import { dayRate, departmentOf, talentCopy as copy } from '../../data/talent';
   import { submitTalentApplication } from '../../lib/talent';
 
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -185,35 +185,22 @@ const pending = (text: string) => text.startsWith('[');
 
     const validate = (el: Control): string => {
       if (el instanceof HTMLInputElement && el.type === 'checkbox') return el.required && !el.checked ? copy.errors.consent : '';
-      // Browsers report half-typed numbers and dates as empty; badInput tells them apart.
-      if (el.validity.badInput) return el.type === 'date' ? copy.errors.date : copy.errors.rate;
+      // Browsers report half-typed numbers as empty; badInput tells them apart.
+      if (el.validity.badInput) return copy.errors.rate;
       const value = el.value.trim();
       if (el.required && !value) return copy.errors.required;
       if (el.type === 'email' && value && !EMAIL.test(value)) return copy.errors.email;
       if (el.type === 'url' && value && !URL_OK(value)) return copy.errors.url;
       if (el.name === 'linkedin_url' && value && !LINKEDIN.test(value)) return copy.errors.linkedin;
       if (el.type === 'number' && value && !(Number.isInteger(+value) && +value >= dayRate.min && +value <= dayRate.max)) return copy.errors.rate;
-      if (el.type === 'date' && value && value < today()) return copy.errors.date;
       return '';
     };
-
-    form.querySelector<HTMLInputElement>('[name="available_from"]')!.min = today();
 
     // A link typed without https:// still counts.
     const completeUrl = (el: Control) => {
       const v = el.value.trim();
       if (el.type === 'url' && v && !/^[a-z][a-z\d+.-]*:/i.test(v)) el.value = `https://${v}`;
     };
-
-    // The portfolio is only required for creative roles.
-    const role = form.querySelector<HTMLSelectElement>('[name="primary_role"]')!;
-    const portfolio = form.querySelector<HTMLInputElement>('[name="portfolio_url"]')!;
-    role.addEventListener('change', () => {
-      portfolio.required = !noPortfolioDepartments.includes(departmentOf(role.value));
-      portfolio.setAttribute('aria-required', String(portfolio.required));
-      portfolio.closest('[data-field]')!.querySelector<HTMLElement>('[data-required-mark]')!.hidden = !portfolio.required;
-      if (portfolio.getAttribute('aria-invalid') === 'true') setError(portfolio, validate(portfolio));
-    });
 
     // Closed lists show what has been picked.
     form.querySelectorAll<HTMLElement>('[data-picker]').forEach((picker) => {
@@ -315,16 +302,14 @@ const pending = (text: string) => text.startsWith('[');
         email: get('email'),
         phone: get('phone'),
         country: get('country'),
+        city: get('city'),
         utc_offset: utcOffset(),
         primary_role: get('primary_role'),
         department: departmentOf(get('primary_role')),
         secondary_roles: list('secondary_roles').filter((r) => r !== get('primary_role')).join(', '),
-        current_occupation: get('current_occupation'),
         tools: list('tools').join(', '),
-        primary_tools: get('primary_tools'),
         niche_skills: get('niche_skills'),
         day_rate_eur: Number(get('day_rate_eur')),
-        available_from: get('available_from'),
         portfolio_url: get('portfolio_url'),
         linkedin_url: get('linkedin_url'),
         applicant_note: get('applicant_note'),

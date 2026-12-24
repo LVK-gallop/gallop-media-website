@@ -7,26 +7,22 @@
 
 import { talentCopy } from '../data/talent';
 
-/** Keys are the column names of the client's talent table. `consent` and `source_page` are two new columns. */
+/** Keys are the column names of the client's talent table. `city`, `consent` and `source_page` are new columns. */
 export interface TalentApplication {
   name: string;
   email: string;
   phone: string;
   country: string;
+  city: string;
   /** Filled in by the form, like department and applied_on. */
   utc_offset: string;
   primary_role: string;
   department: string;
   /** Comma-separated, like the existing records. So is `tools`. */
   secondary_roles: string;
-  current_occupation: string;
   tools: string;
-  /** Tools typed in by hand. */
-  primary_tools: string;
   niche_skills: string;
   day_rate_eur: number;
-  /** YYYY-MM-DD */
-  available_from: string;
   portfolio_url: string;
   linkedin_url: string;
   applicant_note: string;

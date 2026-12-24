@@ -18,26 +18,24 @@ const COLUMNS: Record<string, string> = {
   email: 'email',
   phone: 'phone',
   country: 'country',
+  city: 'city',
   utc_offset: 'utc_offset',
   primary_role: 'primary_role',
   department: 'department',
   secondary_roles: 'secondary_roles',
-  current_occupation: 'current_occupation',
   tools: 'tools',
-  primary_tools: 'primary_tools',
   niche_skills: 'niche_skills',
   day_rate_eur: 'day_rate_eur',
-  available_from: 'available_from',
   portfolio_url: 'portfolio_url',
   linkedin_url: 'linkedin_url',
   applicant_note: 'applicant_note',
   applied_on: 'applied_on',
-  // Not in the imported list. Saved once columns with these names are added; skipped until then (see save()).
+  // `city` above and these two are not in the imported list. Saved once columns with these names are added; skipped until then (see save()).
   consent: 'consent',
   source_page: 'source_page',
 };
 
-const REQUIRED = ['name', 'email', 'phone', 'country', 'primary_role', 'tools', 'day_rate_eur', 'available_from', 'consent'];
+const REQUIRED = ['name', 'email', 'country', 'city', 'day_rate_eur', 'portfolio_url', 'primary_role', 'tools', 'consent'];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const json = (status: number, body: unknown) =>
@@ -69,7 +67,7 @@ function toFields(input: Record<string, unknown>): Record<string, string | numbe
  * value is dropped and the row is saved without it, so a missing optional column never loses an application.
  */
 async function save(fields: Record<string, string | number>, base: string, table: string, token: string): Promise<Response> {
-  for (let attempt = 0; attempt < 4; attempt++) {
+  for (let attempt = 0; attempt < 6; attempt++) {
     const res = await fetch(`https://api.airtable.com/v0/${base}/${table}`, {
       method: 'POST',
       headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
