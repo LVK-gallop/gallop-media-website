@@ -37,7 +37,7 @@ const COLUMNS: Record<string, string> = {
   source_page: 'source_page',
 };
 
-const REQUIRED = ['name', 'email', 'country', 'primary_role', 'tools', 'day_rate_eur', 'available_from', 'consent'];
+const REQUIRED = ['name', 'email', 'phone', 'country', 'primary_role', 'tools', 'day_rate_eur', 'available_from', 'consent'];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const json = (status: number, body: unknown) =>

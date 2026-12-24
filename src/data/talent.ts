@@ -79,7 +79,7 @@ export interface TalentField {
 export const talentFields: TalentField[] = [
   { name: 'name', label: 'Name', type: 'text', required: true, autocomplete: 'name' },
   { name: 'email', label: 'Email', type: 'email', required: true, autocomplete: 'email' },
-  { name: 'phone', label: 'Phone', type: 'tel', autocomplete: 'tel', placeholder: '+44 …', maxlength: 40 },
+  { name: 'phone', label: 'Phone', type: 'tel', required: true, autocomplete: 'tel', placeholder: '+44 …', maxlength: 40 },
   { name: 'country', label: 'Country', type: 'country', required: true, autocomplete: 'country-name' },
   { name: 'primary_role', label: 'Main role', type: 'role', required: true },
   { name: 'current_occupation', label: 'Current occupation', type: 'text', autocomplete: 'organization-title' },
