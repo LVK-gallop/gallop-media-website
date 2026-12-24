@@ -3,7 +3,8 @@
 // Field `name`s, roles, departments and tools match the columns and values of the client's existing talent list, so new
 // applications and old records can share one Airtable table. Columns left out on purpose:
 //   filled in by the form:  department (from the role), utc_offset (from the browser), applied_on
-//   for the team only:      status, screening_score, applicant_note, needs_review, review_reason, past_projects
+//   for the team only:      status, screening_score, needs_review, review_reason, past_projects
+// Required and optional marks are suggestions until the client confirms the question list: change `required` here.
 
 export const talentCopy = {
   label: 'Talent pool', // PENDING APPROVAL
@@ -26,6 +27,7 @@ export const talentCopy = {
     url: 'Enter a full web link, like https://yourname.com',
     linkedin: 'Enter a link to your LinkedIn profile, like https://www.linkedin.com/in/yourname',
     rate: 'Enter your day rate in euros, as a whole number from 10 to 3000.',
+    pickOne: 'Choose at least one.',
     date: 'Choose today or a later date.',
     consent: 'Please agree to the privacy policy so we can store your details.',
     network: 'We could not send your details. Check your connection and try again.',
@@ -77,12 +79,12 @@ export interface TalentField {
 export const talentFields: TalentField[] = [
   { name: 'name', label: 'Name', type: 'text', required: true, autocomplete: 'name' },
   { name: 'email', label: 'Email', type: 'email', required: true, autocomplete: 'email' },
-  { name: 'phone', label: 'Phone', type: 'tel', required: true, autocomplete: 'tel', placeholder: '+44 …', maxlength: 40 },
+  { name: 'phone', label: 'Phone', type: 'tel', autocomplete: 'tel', placeholder: '+44 …', maxlength: 40 },
   { name: 'country', label: 'Country', type: 'country', required: true, autocomplete: 'country-name' },
   { name: 'primary_role', label: 'Main role', type: 'role', required: true },
   { name: 'current_occupation', label: 'Current occupation', type: 'text', autocomplete: 'organization-title' },
   { name: 'secondary_roles', label: 'Other roles you can do', type: 'roles', wide: true },
-  { name: 'tools', label: 'Tools', type: 'tools', wide: true },
+  { name: 'tools', label: 'Tools', type: 'tools', required: true, wide: true },
   { name: 'primary_tools', label: 'Other tools', type: 'text', wide: true, maxlength: 500 },
   { name: 'niche_skills', label: 'Specialist skills', type: 'textarea', wide: true, maxlength: 1500 },
   { name: 'day_rate_eur', label: 'Day rate (EUR)', type: 'number', required: true },
@@ -90,4 +92,5 @@ export const talentFields: TalentField[] = [
   // Required for creative roles only: the form switches it off for noPortfolioDepartments.
   { name: 'portfolio_url', label: 'Portfolio link', type: 'url', required: true, placeholder: 'https://', maxlength: 500, wide: true },
   { name: 'linkedin_url', label: 'LinkedIn profile', type: 'url', placeholder: 'https://www.linkedin.com/in/', maxlength: 500, wide: true },
+  { name: 'applicant_note', label: 'Anything else you would like to tell us', type: 'textarea', wide: true, maxlength: 2000 },
 ];

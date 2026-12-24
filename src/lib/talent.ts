@@ -1,11 +1,9 @@
 // Talent pool submissions. The form (src/components/forms/TalentForm.astro) only ever calls
-// `submitTalentApplication`, so connecting a backend means changing this file and nothing else.
-//
-// TODO(airtable): send the application to Airtable. Don't call the Airtable API from the browser (it needs a
-// secret token): post to a small serverless function or form endpoint that writes the row, then map the result
-// to `TalentResult` below. Until then:
-//   - in `astro dev`, submissions are logged to the console and succeed, so the thank-you state can be checked;
-//   - in a production build, submissions fail with `not-configured` and nothing is stored or sent anywhere.
+// `submitTalentApplication`, which posts to the Vercel Function in api/talent.ts. That function holds the Airtable
+// token and writes the row; the browser never talks to Airtable.
+//   - in `astro dev` (no Vercel Functions), submissions are logged to the console and succeed, so the thank-you
+//     state can be checked; use `vercel dev` to test the real save;
+//   - in production, if AIRTABLE_TOKEN or AIRTABLE_BASE_ID is missing in Vercel, the function answers `not-configured`.
 
 import { links } from '../data/site';
 import { talentCopy } from '../data/talent';
@@ -32,6 +30,7 @@ export interface TalentApplication {
   available_from: string;
   portfolio_url: string;
   linkedin_url: string;
+  applicant_note: string;
   /** YYYY-MM-DD */
   applied_on: string;
   /** The consent wording the person agreed to, stored with the record. */
@@ -41,8 +40,8 @@ export interface TalentApplication {
 
 export type TalentResult = { ok: true } | { ok: false; reason: 'not-configured' | 'network' | 'invalid' | 'server' };
 
-/** False until a backend is wired up. The form shows a visible "not connected" tag while this is false. */
-export const talentConnected = false;
+/** True now that api/talent.ts saves to Airtable. Set false to show the "not connected" tag again. */
+export const talentConnected = true;
 
 /** The form is on the site only when it can save, the privacy policy is linked and the thank-you copy is written. */
 export const talentReady = Boolean(talentConnected && links.privacy) && !Object.values(talentCopy.thanks).some((t) => t.startsWith('['));
@@ -57,6 +56,17 @@ export async function submitTalentApplication(application: TalentApplication): P
     await new Promise((r) => setTimeout(r, 600));
     return { ok: true };
   }
-  // TODO(airtable): replace with the real request.
-  return { ok: false, reason: 'not-configured' };
+  try {
+    const res = await fetch('/api/talent', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(application),
+    });
+    if (res.ok) return { ok: true };
+    const body = (await res.json().catch(() => null)) as { reason?: string } | null;
+    if (body?.reason === 'not-configured' || body?.reason === 'invalid') return { ok: false, reason: body.reason };
+    return { ok: false, reason: 'server' };
+  } catch {
+    return { ok: false, reason: 'network' };
+  }
 }

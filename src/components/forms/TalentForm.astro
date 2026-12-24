@@ -30,7 +30,10 @@ const pending = (text: string) => text.startsWith('[');
         return (
           <div class:list={['flex min-w-0 flex-col gap-2', f.wide && 'sm:col-span-2']} data-field={f.name}>
             {options ? (
-              <span id={`${id}-label`} class={label}>{f.label}</span>
+              <span id={`${id}-label`} class={label}>
+                {f.label}
+                {f.required && <span aria-hidden="true"> *</span>}
+              </span>
             ) : (
               <label for={id} class={label}>
                 {f.label}
@@ -38,8 +41,8 @@ const pending = (text: string) => text.startsWith('[');
               </label>
             )}
             {options ? (
-              <details class="group" data-picker>
-                <summary id={id} aria-labelledby={`${id}-label ${id}-count`} class:list={[formControl, 'flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden']}>
+              <details class="group" data-picker data-required={f.required ? '' : undefined} data-summary-label={f.label}>
+                <summary id={id} aria-labelledby={`${id}-label ${id}-count`} aria-describedby={`${id}-error`} class:list={[formControl, 'flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden']}>
                   <span id={`${id}-count`} data-count class="truncate text-muted">{copy.chooseMany}</span>
                   <span aria-hidden="true" class:list={[plusIcon, 'size-3 shrink-0 group-open:after:scale-y-0']} />
                 </summary>
@@ -234,6 +237,20 @@ const pending = (text: string) => text.startsWith('[');
       });
     }
 
+    // Pick lists (roles, tools) marked required need at least one box ticked.
+    const pickers = [...form.querySelectorAll<HTMLDetailsElement>('[data-picker][data-required]')];
+    const checkPicker = (picker: HTMLDetailsElement) => {
+      const summaryEl = picker.querySelector('summary')!;
+      const message = picker.querySelector(':checked') ? '' : copy.errors.pickOne;
+      const box = picker.closest('[data-field]')!.querySelector<HTMLElement>('[data-error]')!;
+      box.querySelector('[data-error-text]')!.textContent = message;
+      box.hidden = !message;
+      if (message) summaryEl.setAttribute('aria-invalid', 'true');
+      else summaryEl.removeAttribute('aria-invalid');
+      return message;
+    };
+    pickers.forEach((p) => p.addEventListener('change', () => p.querySelector('summary')!.hasAttribute('aria-invalid') && checkPicker(p)));
+
     const showSummary = (message: string, items: { id: string; text: string }[] = []) => {
       form.querySelector('[data-error-summary-text]')!.textContent = message;
       form.querySelector('[data-error-list]')!.replaceChildren(
@@ -274,16 +291,16 @@ const pending = (text: string) => text.startsWith('[');
       controls().forEach(completeUrl);
       const invalid = controls()
         .map((el) => ({ el, message: validate(el) }))
-        .filter(({ el, message }) => (setError(el, message), message));
-      if (invalid.length) {
-        return showSummary(
-          copy.errors.summary,
-          invalid.map(({ el, message }) => ({
-            id: el.id,
-            text: `${el.dataset.summaryLabel ?? form.querySelector(`label[for="${el.id}"]`)?.textContent?.replace('*', '').trim()}: ${message}`,
-          })),
-        );
+        .filter(({ el, message }) => (setError(el, message), message))
+        .map(({ el, message }) => ({
+          id: el.id,
+          text: `${el.dataset.summaryLabel ?? form.querySelector(`label[for="${el.id}"]`)?.textContent?.replace('*', '').trim()}: ${message}`,
+        }));
+      for (const picker of pickers) {
+        const message = checkPicker(picker);
+        if (message) invalid.push({ id: picker.querySelector('summary')!.id, text: `${picker.dataset.summaryLabel}: ${message}` });
       }
+      if (invalid.length) return showSummary(copy.errors.summary, invalid);
 
       const data = new FormData(form);
       const get = (k: string) => String(data.get(k) ?? '').trim();
@@ -311,6 +328,7 @@ const pending = (text: string) => text.startsWith('[');
         available_from: get('available_from'),
         portfolio_url: get('portfolio_url'),
         linkedin_url: get('linkedin_url'),
+        applicant_note: get('applicant_note'),
         applied_on: today(),
         consent: root.dataset.consentText!,
         source_page: location.pathname,
