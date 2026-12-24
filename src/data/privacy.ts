@@ -4,7 +4,7 @@
 // the page and it stays out of search.
 export const privacy = {
   updated: '',
-  company: '',
+  company: 'LVK Media Pvt Ltd',
   address: '',
   contact: '',
   emailProvider: '',

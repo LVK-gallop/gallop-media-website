@@ -1,6 +1,6 @@
 ---
 // Talent pool form, opened from the footer (layout/TalentRow.astro). Fields, options and copy come from
-// src/data/talent.ts; submission goes through submitTalentApplication() in src/lib/talent.ts (Airtable pending).
+// src/data/talent.ts; submission goes through submitTalentApplication() in src/lib/talent.ts.
 import Placeholder from '../ui/Placeholder.astro';
 import { countries } from '../../data/countries';
 import { dayRate, rolesByDepartment, talentCopy as copy, talentFields, tools } from '../../data/talent';
@@ -8,10 +8,11 @@ import { links } from '../../data/site';
 import { talentConnected } from '../../lib/talent';
 import { button, formControl, label, plusIcon, textLink } from '../../lib/styles';
 
+const consent = links.privacy ? copy.consent : copy.consentNoPolicy;
 const pending = (text: string) => text.startsWith('[');
 ---
 
-<div data-talent-form data-consent-text={copy.consent}>
+<div data-talent-form data-consent-text={consent}>
   <form novalidate class="relative [color-scheme:dark] grid grid-cols-1 gap-x-6 gap-y-6 sm:grid-cols-2" aria-describedby="talent-required-note">
     {!talentConnected && <p class="sm:col-span-2"><Placeholder class="text-ink">{copy.notConnected}</Placeholder></p>}
 
@@ -107,18 +108,16 @@ const pending = (text: string) => text.startsWith('[');
           class="mt-1 size-5 shrink-0 cursor-pointer accent-bright-maroon [color-scheme:dark] aria-[invalid=true]:outline aria-[invalid=true]:outline-2 aria-[invalid=true]:outline-bright-maroon"
         />
         <label for="talent-consent" class="text-body-m">
-          {copy.consent} <span aria-hidden="true">*</span>
+          {consent} <span aria-hidden="true">*</span>
         </label>
       </div>
-      <p class="pl-8 text-body-s text-muted">
-        {
-          links.privacy ? (
+      {
+        links.privacy && (
+          <p class="pl-8 text-body-s text-muted">
             <a class={textLink} href={links.privacy} target="_blank">Read the {copy.privacyLabel} (opens in a new tab)</a>
-          ) : (
-            <Placeholder>{copy.privacyPending}</Placeholder>
-          )
-        }
-      </p>
+          </p>
+        )
+      }
       <p id="talent-consent-error" data-error class="flex gap-2 pl-8 text-body-s" hidden>
         <span aria-hidden="true" class="mt-1.5 size-2 shrink-0 rounded-full bg-bright-maroon"></span>
         <span data-error-text></span>

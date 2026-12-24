@@ -6,6 +6,8 @@
 //   for the team only:      status, screening_score, needs_review, review_reason, past_projects
 // Required and optional marks are suggestions until the client confirms the question list: change `required` here.
 
+import { links, meta } from './site';
+
 export const talentCopy = {
   label: 'Talent pool', // PENDING APPROVAL
   prompt: 'Freelancer? Want to work on launches with us? Join our talent pool.', // PENDING APPROVAL
@@ -17,8 +19,9 @@ export const talentCopy = {
   sending: 'Sending…',
   /** PENDING APPROVAL (legal). */
   consent: 'I agree to Gallop Media storing my details for its talent pool, as set out in the privacy policy.',
+  /** Used instead until the privacy policy is complete and linked (see links.privacy). PENDING APPROVAL (legal). */
+  consentNoPolicy: `I agree to Gallop Media (${meta.legalName}) storing my details to consider me for freelance work. I can ask for them to be deleted at any time by writing to ${links.email}.`,
   privacyLabel: 'privacy policy',
-  privacyPending: '[PRIVACY POLICY URL — INSERT]',
   notConnected: '[TALENT POOL NOT CONNECTED — AIRTABLE PENDING]',
   errors: {
     summary: 'Please check the highlighted fields.',
@@ -29,7 +32,7 @@ export const talentCopy = {
     rate: 'Enter your day rate in euros, as a whole number from 10 to 3000.',
     pickOne: 'Choose at least one.',
     date: 'Choose today or a later date.',
-    consent: 'Please agree to the privacy policy so we can store your details.',
+    consent: 'Please tick this box so we can store your details.',
     network: 'We could not send your details. Check your connection and try again.',
     server: 'Something went wrong on our side. Please try again, or email us.',
     notConnected: 'This form is not connected yet.',

@@ -5,7 +5,6 @@
 //     state can be checked; use `vercel dev` to test the real save;
 //   - in production, if AIRTABLE_TOKEN or AIRTABLE_BASE_ID is missing in Vercel, the function answers `not-configured`.
 
-import { links } from '../data/site';
 import { talentCopy } from '../data/talent';
 
 /** Keys are the column names of the client's talent table. `consent` and `source_page` are two new columns. */
@@ -43,8 +42,11 @@ export type TalentResult = { ok: true } | { ok: false; reason: 'not-configured' 
 /** True now that api/talent.ts saves to Airtable. Set false to show the "not connected" tag again. */
 export const talentConnected = true;
 
-/** The form is on the site only when it can save, the privacy policy is linked and the thank-you copy is written. */
-export const talentReady = Boolean(talentConnected && links.privacy) && !Object.values(talentCopy.thanks).some((t) => t.startsWith('['));
+/**
+ * The form is on the site only when it can save and the thank-you copy is written. It does not wait for the privacy
+ * policy (the client's details are still to come): until that is linked, the form asks for consent in its own words.
+ */
+export const talentReady = talentConnected && !Object.values(talentCopy.thanks).some((t) => t.startsWith('['));
 
 /** While it is not ready, the form still shows in `astro dev` so it can be reviewed. */
 export const talentVisible = talentReady || import.meta.env.DEV;

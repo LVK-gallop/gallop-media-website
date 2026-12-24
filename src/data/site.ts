@@ -33,12 +33,12 @@ export const meta = {
   logo: '/favicon.png',
   /** X handle for twitter:site, e.g. '@gallopmedia'. PENDING. */
   xHandle: '',
-  /** PENDING APPROVAL: legal entity name for Organization schema (footer shows "LVK Holdings"). */
-  legalName: '',
+  /** Registered company name (supplied by the client). Shown in the footer and the privacy policy, and used in Organization schema. */
+  legalName: 'LVK Media Pvt Ltd',
 };
 
-/** Public contact email. Empty = not yet supplied. */
-const email = '';
+/** Public contact email (supplied by the client). */
+const email = 'hiring@gogalloping.com';
 
 /** Empty string = not yet supplied; the footer leaves that item out until it is filled in. */
 export const links = {
@@ -75,6 +75,7 @@ export const bookingPage = '/contact';
 export const footer = {
   profile: 'Launches for consumer technology companies entering new markets.',
   launchPrep: 'The Launch Prep, a free 25-section launch working document',
+  legal: `Gallop Media is the trading name of ${meta.legalName}.`,
   credit: 'Client work shown was made by the Gallop team as BrokenEdge Studios.',
 };
 
