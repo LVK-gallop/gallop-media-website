@@ -22,3 +22,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# applicant data (personal details): never commit
+talent_pool*.csv

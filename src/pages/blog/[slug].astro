@@ -120,7 +120,7 @@ const schema = [blogPostingSchema(path, data), personSchema(data.author.id, auth
             <span aria-hidden="true" class="grid size-12 shrink-0 place-items-center rounded-full bg-bright-maroon font-display text-display-m text-paper">{author.data.name.charAt(0)}</span>
             <div>
               <p class:list={[label, 'text-muted']}>{copy.writtenBy}</p>
-              <h2 id="author-title" class="mt-1 text-body-l font-medium">
+              <h2 id="author-title" class="mt-1 text-body-l">
                 {author.data.url ? <a class="underline decoration-muted underline-offset-4 hover:decoration-current" href={author.data.url} rel="author noopener">{author.data.name}</a> : author.data.name}
               </h2>
               <p class="text-body-m text-muted">{author.data.role}</p>

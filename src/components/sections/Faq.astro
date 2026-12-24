@@ -14,7 +14,7 @@ import { block, display, grid, plusIcon, shell } from '../../lib/styles';
       faqs.map(({ question, answer }) => (
         <details class="faq group border-b border-rule">
           <summary class="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 px-4 py-4 transition-colors duration-150 ease-gallop hover:bg-ink/5 md:px-6 [&::-webkit-details-marker]:hidden">
-            <h3 class="font-medium-ui text-ui font-medium uppercase leading-5">{question}</h3>
+            <h3 class="text-ui uppercase leading-5">{question}</h3>
             <span aria-hidden="true" class:list={[plusIcon, 'size-4 shrink-0 after:duration-300 group-open:after:scale-y-0']} />
           </summary>
           <p class="max-w-[70ch] px-4 pb-6 text-muted md:px-6">{answer}</p>

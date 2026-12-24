@@ -12,7 +12,8 @@
   .prose-post h3,
   .prose-post h4 {
     font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: 300;
+    letter-spacing: var(--display-spacing);
     text-wrap: balance;
   }
   .prose-post h2 { margin-top: 2.2em; font-size: var(--text-display-m); line-height: var(--text-display-m--line-height); }
@@ -39,6 +40,8 @@
     border-left: 2px solid var(--color-bright-maroon);
     padding-left: 1.25em;
     font-family: var(--font-display);
+    font-weight: 300;
+    letter-spacing: var(--display-spacing);
     font-size: var(--text-display-m);
     line-height: var(--text-display-m--line-height);
   }

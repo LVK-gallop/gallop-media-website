@@ -2,23 +2,35 @@
 import Tag from '../ui/Tag.astro';
 import Logo from '../ui/Logo.astro';
 import ContactRow from './ContactRow.astro';
+import TalentRow from './TalentRow.astro';
+import Manifesto from '../sections/Manifesto.astro';
 import { askPlatforms, askQuestion, bookCta, bookingPage, footer, links } from '../../data/site';
 import { hasPosts } from '../../lib/blog';
+import { talentVisible } from '../../lib/talent';
 import { grid, shell, textLink } from '../../lib/styles';
 
+interface Props {
+  /** Home page: the manifesto fills the left column, beside the social links and the talent pool. */
+  manifesto?: boolean;
+}
+const { manifesto = false } = Astro.props;
 const showBlog = await hasPosts();
 ---
 
-<footer data-tone="dark" class:list={[shell, 'pb-12']}>
+<footer data-tone="dark" class:list={[shell, 'pb-12', manifesto && 'pt-20 lg:pt-28']}>
   <div class:list={[grid, 'gap-y-12']}>
-    <div class="col-span-4 md:col-span-5">
-      <p class="max-w-[24ch] font-display text-display-m">{footer.profile}</p>
+    <div class:list={['col-span-4', manifesto ? 'md:col-span-12 lg:col-span-5 lg:pr-10' : 'md:col-span-5']}>
+      {manifesto && <Manifesto />}
+      <p class:list={[manifesto ? 'mt-8 max-w-[40ch] text-body-l text-muted' : 'max-w-[24ch] font-display text-display-m']}>{footer.profile}</p>
       {links.launchPrep && <a class:list={[textLink, 'mt-4']} href={links.launchPrep}>{footer.launchPrep}</a>}
     </div>
-    <div class="col-span-4 md:col-span-7 md:col-start-6">
-      <ContactRow name="Email" href={links.email ? `mailto:${links.email}` : ''} />
-      <ContactRow name="LinkedIn" href={links.linkedIn} />
-      <ContactRow name="X" href={links.x} />
+    <div class:list={['col-span-4', manifesto ? 'md:col-span-12 lg:col-span-7' : 'md:col-span-7 md:col-start-6']}>
+      <div class="flex flex-wrap items-center gap-x-6 border-t border-rule py-2 lg:gap-x-8 [&>a+a]:before:mr-6 [&>a+a]:before:h-8 [&>a+a]:before:w-px [&>a+a]:before:bg-muted [&>a+a]:before:content-[''] lg:[&>a+a]:before:mr-8">
+        <ContactRow name="Email" href={links.email ? `mailto:${links.email}` : ''} />
+        <ContactRow name="LinkedIn" href={links.linkedIn} />
+        <ContactRow name="X" href={links.x} />
+      </div>
+      {talentVisible && <TalentRow />}
       <div class="border-t border-rule"></div>
     </div>
   </div>

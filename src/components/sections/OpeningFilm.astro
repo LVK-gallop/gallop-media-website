@@ -36,9 +36,9 @@ import { asset } from '../../lib/styles';
   .sound { position: absolute; right: 1rem; bottom: 1rem; display: grid; width: 44px; height: 44px; place-items: center; border-radius: 999px; background: var(--color-paper); color: var(--color-black); cursor: pointer; }
   .sound:hover, .enter:hover { background: #fff; }
   .sound:not([data-sound='on']) .waves, .sound[data-sound='on'] .cross { display: none; }
-  blockquote { max-width: 60rem; text-wrap: balance; font-family: var(--font-display); font-size: clamp(1.625rem, 2.3vw, 2.5rem); line-height: 1.2; letter-spacing: -.01em; }
+  blockquote { max-width: 60rem; text-wrap: balance; font-family: var(--font-display); font-weight: 300; letter-spacing: var(--display-spacing); font-size: clamp(1.625rem, 2.3vw, 2.5rem); line-height: 1.2; }
   figcaption { margin-top: 1.25rem; color: var(--color-steel); font-size: max(14px, 1rem); }
-  .enter { flex: none; min-height: 3rem; border-radius: 999px; padding: 0 1.75rem; background: var(--color-paper); color: var(--color-black); font-size: max(15px, 1.0625rem); font-weight: 500; cursor: pointer; }
+  .enter { flex: none; min-height: 3rem; border-radius: 999px; padding: 0 1.75rem; background: var(--color-paper); color: var(--color-black); font-size: max(15px, 1.0625rem); font-weight: 400; cursor: pointer; }
   .enter:focus-visible, .sound:focus-visible { outline: 2px solid var(--color-paper); outline-offset: 3px; }
 </style>
 

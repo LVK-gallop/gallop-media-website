@@ -1,4 +1,4 @@
-// Opening film, hero card (Figma "Section 2" §1) and the manifesto, which sits beside the talent pool form.
+// Opening film, hero card (Figma "Section 2" §1) and the manifesto, which sits in the home page footer.
 /** PENDING APPROVAL: the film is Steve Jobs Archive footage (1996). Confirm the rights to use it, and his name and likeness, before launch. */
 export const opening = {
   /** The last line of the film itself (Pixar interview, November 1996). */

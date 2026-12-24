@@ -1,8 +1,7 @@
 /* Previous projects: three posters that open full-screen case studies (from feature/site-redesign). */
 @layer components {
-  /* Headline voice: tight grotesque capitals, with one phrase per headline in the serif italic (<em>). */
-  .head { font-family: var(--font-sans); font-weight: 400; text-transform: uppercase; letter-spacing: -.055em; text-wrap: balance; }
-  .head em { font-family: var(--font-display); font-style: italic; text-transform: none; letter-spacing: -.025em; font-size: 1.1em; line-height: .8; }
+  /* Case study titles and the booking headline, in the heading font. */
+  .head { font-family: var(--font-display); font-weight: 300; letter-spacing: var(--display-spacing); text-wrap: balance; }
   /* A paper card inside the dark page. */
   .on-paper { --ground: var(--color-paper); --ink: var(--color-black); --muted: var(--color-slate); --rule: color-mix(in srgb, var(--color-slate) 30%, var(--color-paper)); background: var(--ground); color: var(--ink); }
   /* Shade that keeps type readable where it sits on the light. */
@@ -24,7 +23,7 @@
     .poster:hover .poster-more > span > span, .poster:focus-visible .poster-more > span > span { opacity: 1; transition-delay: 150ms; }
     .posters { overflow: visible; }
   }
-  .cursor { position: fixed; left: 0; top: 0; z-index: 30; display: grid; width: 5.25rem; height: 5.25rem; margin: -2.625rem 0 0 -2.625rem; place-items: center; border-radius: 50%; font-size: max(14px, 0.9375rem); font-weight: 500; pointer-events: none; scale: 0; transition: scale 250ms var(--ease-gallop); }
+  .cursor { position: fixed; left: 0; top: 0; z-index: 30; display: grid; width: 5.25rem; height: 5.25rem; margin: -2.625rem 0 0 -2.625rem; place-items: center; border-radius: 50%; font-size: max(14px, 0.9375rem); font-weight: 400; pointer-events: none; scale: 0; transition: scale 250ms var(--ease-gallop); }
   .cursor[data-on] { scale: 1; }
 
   /* Sheets. */
@@ -36,7 +35,7 @@
   :root:not(.js) .sheet { position: static; display: block; height: auto; }
   :root:not(.js) .sheet-close { display: none; }
   .sheet-bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-inline: calc(var(--site-margin) * -1); padding: 0.875rem var(--site-margin); background: var(--color-black); }
-  .sheet-close { flex-shrink: 0; min-height: 2.75rem; border-radius: 0.625rem; padding: 0 1.125rem; font-size: max(14px, 0.9375rem); font-weight: 500; cursor: pointer; }
+  .sheet-close { flex-shrink: 0; min-height: 2.75rem; border-radius: 0.625rem; padding: 0 1.125rem; font-size: max(14px, 0.9375rem); font-weight: 400; cursor: pointer; }
   .sheet-tab:focus-visible { outline-offset: -2px; } /* the bar scrolls, so an outer ring would be cut off */
   .sheet-tab { display: flex; min-height: 2.75rem; align-items: center; padding: 0 clamp(0.4375rem, 1vw, 0.75rem); white-space: nowrap; color: var(--muted); transition: color 150ms var(--ease-gallop); }
   .sheet-tab:first-child { padding-left: 0; }
@@ -56,6 +55,6 @@
   .dawn-light { position: absolute; inset: auto 0 0; height: 28.75rem; translate: 0 calc((1 - min(1, var(--p, 1) * 2.1)) * 13.75rem); -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%); }
   .dawn-foot { position: relative; margin-top: auto; padding: 12.5rem 0 2.5rem; }
   .path-switch { display: flex; flex-direction: column; gap: 0.25rem; border: 1px solid rgb(245 245 242 / .28); border-radius: 1.75rem; padding: 0.25rem; background: rgb(10 10 10 / .6); }
-  .path-option { display: flex; min-height: 2.75rem; align-items: center; justify-content: center; border-radius: 999px; padding: 0 1.25rem; font-size: max(14px, 0.9375rem); font-weight: 500; transition: background-color 200ms var(--ease-gallop), color 200ms var(--ease-gallop); }
+  .path-option { display: flex; min-height: 2.75rem; align-items: center; justify-content: center; border-radius: 999px; padding: 0 1.25rem; font-size: max(14px, 0.9375rem); font-weight: 400; transition: background-color 200ms var(--ease-gallop), color 200ms var(--ease-gallop); }
   @media (min-width: 640px) { .path-switch { flex-direction: row; } }
 }

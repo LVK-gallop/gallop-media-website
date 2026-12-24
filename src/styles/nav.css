@@ -2,7 +2,7 @@
    so it carries its own ink and rule colours instead of following the page tone. */
 @layer components {
   .island { --ink: var(--color-paper); --muted: var(--color-steel); --rule: color-mix(in srgb, var(--color-steel) 28%, var(--color-black)); color: var(--ink); }
-  .island { --edge: 0.75rem; position: fixed; top: var(--edge); left: 50%; z-index: 40; isolation: isolate; display: grid; grid-template-columns: auto var(--slot, max-content) auto; align-items: center; column-gap: 1rem; border-radius: 1.875rem; padding: 0.375rem 0.375rem 0.375rem 1.5rem; background: #161413; box-shadow: 0 0.625rem 1.875rem rgb(0 0 0 / .4); font-size: max(14px, 1rem); font-weight: 500; white-space: nowrap; translate: -50% 0; }
+  .island { --edge: 0.75rem; position: fixed; top: var(--edge); left: 50%; z-index: 40; isolation: isolate; display: grid; grid-template-columns: auto var(--slot, max-content) auto; align-items: center; column-gap: 1rem; border-radius: 1.875rem; padding: 0.375rem 0.375rem 0.375rem 1.5rem; background: #161413; box-shadow: 0 0.625rem 1.875rem rgb(0 0 0 / .4); font-size: max(14px, 1rem); font-weight: 400; white-space: nowrap; translate: -50% 0; }
   .island-toggle { position: relative; display: flex; grid-area: 1 / 2; height: 3rem; align-items: center; justify-content: center; gap: 0.75rem; border-radius: 1.5rem; cursor: pointer; transition: opacity 180ms var(--ease-gallop), scale 150ms var(--ease-gallop); }
   .island-toggle:active, .island-cta:active { scale: .97; }
   .island-ticker { width: var(--name, auto); height: 1.5rem; overflow: hidden; line-height: 1.5rem; text-align: left; }
@@ -38,9 +38,9 @@
     @media (max-width: 379px) { .island { padding-left: 0.875rem; column-gap: 0.5rem; } .island > a > span { width: 7rem; } .island-toggle { padding: 0 0.5rem; font-size: 0.9375rem; } }
     .island-nav { display: grid; grid-area: 2 / 1 / auto / -1; border-radius: 0; }
     .island-list { width: auto; min-height: 0; flex-direction: column; overflow: hidden; }
-    .island-list a { height: 3.75rem; padding: 0; border-top: 1px solid var(--rule); border-radius: 0; font-size: 1.375rem; letter-spacing: -.025em; }
+    .island-list a { height: 3.75rem; padding: 0; border-top: 1px solid var(--rule); border-radius: 0; font-size: 1.375rem; }
     .island-list a[aria-current]:not(.island-list-cta) { color: var(--color-ember); }
-    .island-list .island-list-cta { justify-content: center; margin: 0.75rem 0.75rem 0.75rem 0; border: 0; border-radius: 1.75rem; height: 3.5rem; background: var(--color-paper); color: var(--color-black); font-size: max(15px, 1.0625rem); letter-spacing: 0; }
+    .island-list .island-list-cta { justify-content: center; margin: 0.75rem 0.75rem 0.75rem 0; border: 0; border-radius: 1.75rem; height: 3.5rem; background: var(--color-paper); color: var(--color-black); font-size: max(15px, 1.0625rem); }
     :root.js .island-nav { grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 250ms var(--ease-gallop), visibility 0s 250ms; }
     :root.js .island[data-open='true'] .island-nav { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 450ms var(--ease-gallop); }
     .island[data-open='true'] .menu-mark::before { transform: translateY(2px) rotate(45deg); }

@@ -10,18 +10,33 @@
 import { links } from '../data/site';
 import { talentCopy } from '../data/talent';
 
+/** Keys are the column names of the client's talent table. `consent` and `source_page` are two new columns. */
 export interface TalentApplication {
   name: string;
   email: string;
-  country: string;
-  city: string;
   phone: string;
-  daily_rate: string;
-  portfolio: string;
+  country: string;
+  /** Filled in by the form, like department and applied_on. */
+  utc_offset: string;
+  primary_role: string;
+  department: string;
+  /** Comma-separated, like the existing records. So is `tools`. */
+  secondary_roles: string;
+  current_occupation: string;
+  tools: string;
+  /** Tools typed in by hand. */
+  primary_tools: string;
+  niche_skills: string;
+  day_rate_eur: number;
+  /** YYYY-MM-DD */
+  available_from: string;
+  portfolio_url: string;
+  linkedin_url: string;
+  /** YYYY-MM-DD */
+  applied_on: string;
   /** The consent wording the person agreed to, stored with the record. */
   consent: string;
   source_page: string;
-  submitted_at: string;
 }
 
 export type TalentResult = { ok: true } | { ok: false; reason: 'not-configured' | 'network' | 'invalid' | 'server' };
@@ -31,6 +46,9 @@ export const talentConnected = false;
 
 /** The form is on the site only when it can save, the privacy policy is linked and the thank-you copy is written. */
 export const talentReady = Boolean(talentConnected && links.privacy) && !Object.values(talentCopy.thanks).some((t) => t.startsWith('['));
+
+/** While it is not ready, the form still shows in `astro dev` so it can be reviewed. */
+export const talentVisible = talentReady || import.meta.env.DEV;
 
 /** Submits one application. Never throws; inspect `ok` and `reason`. */
 export async function submitTalentApplication(application: TalentApplication): Promise<TalentResult> {

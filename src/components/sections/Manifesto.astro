@@ -2,15 +2,10 @@
 // Words light up from muted to ink as the paragraph scrolls through the viewport.
 import { manifesto } from '../../data/opening';
 
-interface Props {
-  class?: string;
-}
-const { class: className } = Astro.props;
-
 const words = manifesto.split(' ');
 ---
 
-<p data-manifesto class:list={['text-pretty font-abhaya text-[1.625rem] leading-[1.3]', className]}>
+<p data-manifesto class="text-pretty font-display text-[1.625rem] leading-[1.3] lg:text-[1.9375rem]">
   {words.map((w) => <span class="lit">{w}{' '}</span>)}
 </p>
 

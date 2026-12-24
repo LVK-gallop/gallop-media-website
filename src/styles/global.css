@@ -6,6 +6,11 @@
 /* The designer's Figma Make export lives in /code for reference only; keep its classes out of the build. */
 @source not '../../code';
 
+/* Headings: Apple Garamond Light. It is a commercial font, so only copies installed on the visitor's device are used for now.
+   Once a web licence is in place, add the .woff2 file to each src below. Until then Instrument Serif stands in. */
+@font-face { font-family: 'Apple Garamond'; font-style: normal; font-weight: 300; font-display: swap; src: local('Apple Garamond Light'), local('AppleGaramond-Light'); }
+@font-face { font-family: 'Apple Garamond'; font-style: italic; font-weight: 300; font-display: swap; src: local('Apple Garamond Light Italic'), local('AppleGaramond-LightItalic'); }
+
 @theme {
   --color-black: #0a0a0a;
   --color-graphite: #1a1a1a;
@@ -18,12 +23,9 @@
   --color-white: #ffffff;
   /* Marks the current section in the phone navigation menu. */
   --color-ember: #ff5533;
-  /* Self-hosted through Fontsource (see Layout.astro). Weights come from the variable fonts. */
-  --font-sans: 'Geist Variable', sans-serif;
-  --font-medium-ui: 'Geist Variable', sans-serif;
-  --font-display: 'Instrument Serif', serif;
-  /* Designer update: Opening label and Manifesto only. */
-  --font-abhaya: 'Abhaya Libre', serif;
+  /* Body: Helvetica from the visitor's system (Arial on Windows). Instrument Serif and Geist Mono are self-hosted (see Layout.astro). */
+  --font-sans: Helvetica, Arial, sans-serif;
+  --font-display: 'Apple Garamond', 'Instrument Serif', serif;
   --font-mono: 'Geist Mono Variable', monospace;
   --font-label: 'Geist Mono Variable', monospace;
   --text-display-xl: 6rem;
@@ -78,6 +80,7 @@
     --muted: color-mix(in srgb, var(--ink) var(--mid), color-mix(in srgb, var(--color-steel) calc(var(--light-text) * 100%), var(--color-slate)));
     --rule: color-mix(in srgb, color-mix(in srgb, var(--color-steel) calc(var(--light-text) * 100%), var(--color-slate)) 29%, var(--ground));
     --site-margin: 1.5rem;
+    --display-spacing: 1px;
   }
   :root[data-tone='light'] { --dark: 0; --light-text: 0; }
   /* The size of the whole site on desktop. Text, spacing and components are in rem and vw * --k, so change both numbers
@@ -90,7 +93,8 @@
   [hidden] { display: none !important; }
   html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; scroll-behavior: smooth; scroll-padding-top: 6rem; }
   body { background: var(--ground); color: var(--ink); font-family: var(--font-sans); font-size: var(--text-body-m); line-height: var(--text-body-m--line-height); }
-  h1, h2, h3 { letter-spacing: -0.01em; }
+  /* Every use of the heading font: light, 1px letter spacing. CSS rules that set --font-display repeat both. */
+  .font-display { font-weight: 300; letter-spacing: var(--display-spacing); }
   :where(a, button, input, select, textarea, summary, [role='button'], [role='tab'], [role='slider']):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; }

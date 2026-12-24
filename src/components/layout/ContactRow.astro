@@ -1,5 +1,5 @@
 ---
-// One contact link in the footer. Without a link it renders nothing.
+// One contact link in the footer's line of links. Without a link it renders nothing.
 
 interface Props {
   name: string;
@@ -10,7 +10,7 @@ const { name, href } = Astro.props;
 
 {
   href && (
-    <a href={href} class="flex min-h-16 items-center border-t border-rule py-4 transition-colors duration-300 ease-gallop hover:text-muted">
+    <a href={href} class="inline-flex min-h-16 items-center transition-colors duration-300 ease-gallop hover:text-muted">
       <span class="font-display text-display-m md:text-display-l">{name}</span>
     </a>
   )

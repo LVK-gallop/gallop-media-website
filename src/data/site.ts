@@ -49,7 +49,7 @@ export const links = {
   privacy: privacyComplete && email ? '/privacy' : '',
   /** PENDING APPROVAL: LVK Holdings (legal entity not yet confirmed). */
   holdings: '',
-  linkedIn: '',
+  linkedIn: 'https://www.linkedin.com/company/gallop-medialinkedin',
   x: 'https://x.com/_Gallopmedia',
   email,
   /** The founder's Substack (approved: supplied by the client for the blog). */

@@ -11,7 +11,6 @@ import Process from '../components/sections/Process.astro';
 import Work from '../components/sections/Work.astro';
 import Faq from '../components/sections/Faq.astro';
 import Booking from '../components/sections/Booking.astro';
-import TalentPool from '../components/sections/TalentPool.astro';
 import { faqPageSchema, launchServiceSchema } from '../lib/schema';
 import { faqs } from '../data/faq';
 
@@ -55,8 +54,7 @@ const schema = [launchServiceSchema(), faqPageSchema(faqs)];
       <Work />
       <Faq />
       <Booking />
-      <TalentPool />
     </main>
-    <Footer />
+    <Footer manifesto />
   </div>
 </Layout>
