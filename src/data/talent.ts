@@ -35,8 +35,8 @@ export const talentCopy = {
     notConnected: 'This form is not connected yet.',
   },
   thanks: {
-    title: '[TALENT THANK-YOU HEADING — INSERT APPROVED COPY]',
-    body: '[TALENT THANK-YOU MESSAGE — INSERT APPROVED COPY]',
+    title: 'Thanks for joining our talent pool.', // PENDING APPROVAL
+    body: "We've saved your details. If a project fits your skills, we'll get in touch by email.", // PENDING APPROVAL
   },
 };
 
