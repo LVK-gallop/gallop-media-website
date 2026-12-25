@@ -13,7 +13,7 @@ One host (`https://www.gogalloping.com`) and no trailing slash. `vercel.json` pe
 | `/blog` | yes | itself | CollectionPage |
 | `/blog/[slug]`, original or first home here | yes, with `lastmod` | itself | WebPage, BlogPosting, Person, BreadcrumbList |
 | `/blog/[slug]` with `canonicalUrl` | no | the original URL | same |
-| `/privacy` | yes | itself (noindex and unlinked until `src/data/privacy.ts` and the email are filled in) | WebPage |
+| `/privacy` | once complete | itself (noindex and unlinked until `src/data/privacy.ts` and the email are filled in) | WebPage |
 | `/404` | no | none (always noindex) | none |
 
 `/blog`, its feed (`/blog/rss.xml`) and the Blog links are built only while at least one post is published. The talent pool form is a collapsed row in the footer (`/#talent-pool` opens it), not a page.
@@ -81,7 +81,7 @@ Suggestions only, built from existing site copy. **Not applied**; the client dec
 
 ## Indexing switch
 
-Indexing is off unless `PUBLIC_ALLOW_INDEXING=true`. Off means every page is `noindex` and robots.txt blocks all crawlers. Set it in **Vercel Production only**, once the client has signed off the copy. Canonicals always use `PUBLIC_SITE_URL` (default `https://www.gogalloping.com`), so `*.vercel.app` never competes with the real domain.
+Indexing is on for the live site (**Vercel Production**) and off for previews and local builds (`astro.config.mjs`). Off means every page is `noindex` and robots.txt blocks all crawlers. To block the live site again, set `PUBLIC_ALLOW_INDEXING=false` in Vercel Production and redeploy. Canonicals always use `PUBLIC_SITE_URL` (default `https://www.gogalloping.com`), so `*.vercel.app` never competes with the real domain.
 
 Once on, all search and AI crawlers are allowed. To block only AI training bots, set `BLOCK_AI_TRAINING` to `true` in `robots.txt.ts` (client decision; currently allow).
 
@@ -99,7 +99,7 @@ Once on, all search and AI crawlers are allowed. To block only AI training bots,
 - [ ] Share image 1200×630 (`meta.ogImage`) and square logo of at least 512px (`meta.logo`, currently the favicon).
 - [ ] Fuller descriptions for `/blog` and the Philosophy post; keywords in the topic map confirmed.
 - [ ] Approved FAQs: remove their `pending` line so llms.txt includes them.
-- [ ] Vercel Production: `PUBLIC_ALLOW_INDEXING=true`, redeploy. Check `/robots.txt` and one page's robots tag.
+- [ ] Indexing is on in Vercel Production: check `/robots.txt` and one page's robots tag.
 - [ ] `/contact/` redirects to `/contact`, and an unknown address shows the 404 page with a 404 status.
 - [ ] JSON-LD passes validator.schema.org.
 

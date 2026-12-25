@@ -7,8 +7,8 @@ import { privacyComplete } from './privacy';
 export const SITE_URL = (import.meta.env.PUBLIC_SITE_URL || 'https://www.gogalloping.com').replace(/\/$/, '');
 
 /**
- * Search engines may index the site only when PUBLIC_ALLOW_INDEXING === "true" (Vercel Production, after the
- * domain is live and the copy is signed off). Otherwise every page is noindex and robots.txt blocks crawlers.
+ * Search engines may index the site only when PUBLIC_ALLOW_INDEXING === "true". astro.config.mjs turns it on for
+ * Vercel Production. Otherwise every page is noindex and robots.txt blocks crawlers.
  */
 export const ALLOW_INDEXING = import.meta.env.PUBLIC_ALLOW_INDEXING === 'true';
 

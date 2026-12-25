@@ -165,7 +165,7 @@ docs: update project documentation
 
 ## SEO, AEO and GEO
 
-Metadata, JSON-LD, `robots.txt`, `sitemap-index.xml` and `llms.txt` are generated at build time from the files in `src/data/`. Search indexing is **off** unless `PUBLIC_ALLOW_INDEXING=true` is set in Vercel Production. Guide, content rules and pre-launch checklist: [`docs/SEO.md`](docs/SEO.md).
+Metadata, JSON-LD, `robots.txt`, `sitemap-index.xml` and `llms.txt` are generated at build time from the files in `src/data/`. Search indexing is **on** for the live site (Vercel Production) and off everywhere else; set `PUBLIC_ALLOW_INDEXING=false` in Vercel Production to block it again. Guide, content rules and pre-launch checklist: [`docs/SEO.md`](docs/SEO.md).
 
 ## Deployment
 
